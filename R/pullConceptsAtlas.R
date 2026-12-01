@@ -13,13 +13,14 @@
 #' under the Apache License 2.0; see `inst/COPYRIGHTS` in the package source.
 #'
 #' @param conceptSetList A numeric vector of ATLAS concept set IDs to download.
-#' @param conceptSetType A character string used to group the downloaded concept
-#' set JSON files under `outputDir/`.
+#' @param conceptSetType Relative path of the category folder within `outputDir`.
+#' Nested categories are supported. Parent directory components (`..`) are rejected.
 #' @param outputDir Character string identifying the directory in which the
 #' `<conceptSetType>` folder will be created.
 #' @param baseUrl A character string with the base URL of the ATLAS WebAPI.
-#' @param deletePrevious A logical value indicating whether to delete existing files in
-#' the target `<conceptSetType>` folder before downloading the new concept sets.
+#' @param deletePrevious If `TRUE`, delete and recreate the category folder
+#' before the first download. If `FALSE`, write into the category folder and
+#' preserve existing files with other names.
 #' @param patternToRemove A vector of regular expressions containing the pattern(s)
 #' to be removed from the ATLAS concept set names before creating the output JSON files.
 #' @param authHeader Authorization header for the WebAPI. Defaults to
@@ -66,8 +67,8 @@ pullConceptsAtlas <- function(
     cli::cli_abort("{.arg outputDir} must be supplied explicitly.")
   }
   checkmate::assertDouble(conceptSetList)
-  checkmate::assertCharacter(conceptSetType)
-  checkmate::assertCharacter(outputDir, len = 1, any.missing = FALSE)
+  checkmate::assertString(conceptSetType, min.chars = 1)
+  checkmate::assertString(outputDir, min.chars = 1)
   checkmate::assertCharacter(baseUrl)
   checkmate::assertLogical(deletePrevious)
   checkmate::assertCharacter(patternToRemove)
@@ -93,17 +94,32 @@ pullConceptsAtlas <- function(
     )
   )
 
-  # Folder management
-  folder_path <- file.path(outputDir, conceptSetType)
-  if (!dir.exists(folder_path)) {
-    ParallelLogger::logInfo(glue::glue("Creating folder {folder_path}"))
-    dir.create(folder_path, recursive = TRUE)
-  } else {
-    if (isTRUE(deletePrevious)) {
-      ParallelLogger::logInfo(glue::glue("Deleting previous concept sets"))
-      unlink(list.files(folder_path, full.names = TRUE, recursive = TRUE), recursive = TRUE)
+  category <- fs::path_norm(conceptSetType)
+  if (fs::is_absolute_path(category) || category == "." ||
+      ".." %in% fs::path_split(conceptSetType)[[1]]) {
+    cli::cli_abort("{.arg conceptSetType} must be a folder inside {.arg outputDir}.")
+  }
+
+  root <- fs::path_real(fs::dir_create(outputDir))
+  folder_path <- fs::path(root, category)
+  # A nested category can pass through a linked directory, even if it is new.
+  ancestor <- folder_path
+  while (!file.exists(ancestor) && !fs::link_exists(ancestor)) {
+    ancestor <- fs::path_dir(ancestor)
+  }
+  resolved <- fs::path_real(ancestor)
+  if (!fs::path_has_parent(resolved, root) ||
+      (ancestor == folder_path && resolved == root)) {
+    cli::cli_abort("{.arg conceptSetType} must resolve to a folder inside {.arg outputDir}.")
+  }
+
+  if (isTRUE(deletePrevious) && dir.exists(folder_path)) {
+    ParallelLogger::logInfo(glue::glue("Deleting category folder {folder_path}"))
+    if (unlink(folder_path, recursive = TRUE, expand = FALSE) != 0L) {
+      cli::cli_abort("Could not remove category folder {.path {folder_path}}.")
     }
   }
+  fs::dir_create(folder_path)
 
   for (id in conceptSetList) {
 
