@@ -1,5 +1,8 @@
 # studyGenerics (development version)
 
+* The bootstrap binary index records the packages downloaded from the target repository.
+* The cellar bootstrap can use a matching source checkout supplied through `STUDYGENERICS_SOURCE`.
+
 * `packageCellar()` builds a Windows cellar with a standalone offline bootstrap (#183).
 * Binary downloads use the selected mirror even in a vanilla R session.
 * A complete cellar preserves pinned GitHub dependencies and includes renv.

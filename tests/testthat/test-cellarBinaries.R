@@ -98,6 +98,21 @@ test_that("bootstrap script is valid R and lists the dependencies", {
   expect_true(any(grepl("\"renv\"", content, fixed = TRUE)))
 })
 
+test_that("the bootstrap accepts only a source checkout of the running studyGenerics version", {
+  checkout <- withr::local_tempdir()
+  withr::local_envvar(STUDYGENERICS_SOURCE = checkout)
+  dir.create(file.path(checkout, "R"))
+  description <- file.path(checkout, "DESCRIPTION")
+  version <- as.character(getNamespaceVersion("studyGenerics"))
+  writeLines(c("Package: studyGenerics", paste("Version:", version)), description)
+  expect_equal(studyGenericsSource(character()), normalizePath(checkout, winslash = "/"))
+
+  writeLines(c("Package: otherPackage", paste("Version:", version)), description)
+  expect_error(studyGenericsSource(character()), "STUDYGENERICS_SOURCE")
+  writeLines(c("Package: studyGenerics", "Version: 9999.0.0"), description)
+  expect_error(studyGenericsSource(character()), "STUDYGENERICS_SOURCE")
+})
+
 test_that("packageCellar builds a Windows cellar with approximate versions", {
   skip_on_cran()
   project <- withr::local_tempdir()
@@ -127,5 +142,15 @@ test_that("packageCellar builds a Windows cellar with approximate versions", {
   expect_equal(manifest$pkgType, "win.binary")
   bootstrapBin <- file.path(path, "bootstrap", "bin", "windows", "contrib", "4.4")
   expect_true(file.exists(file.path(bootstrapBin, "PACKAGES")))
-  expect_true(any(grepl("^renv_.*\\.zip$", list.files(bootstrapBin))))
+  index <- read.dcf(file.path(bootstrapBin, "PACKAGES"))
+  expect_setequal(
+    paste0(index[, "Package"], "_", index[, "Version"], ".zip"),
+    list.files(bootstrapBin, pattern = "\\.zip$")
+  )
+  compressed <- gzfile(file.path(bootstrapBin, "PACKAGES.gz"), "rt")
+  expect_equal(tryCatch(read.dcf(compressed), finally = close(compressed)), index)
+  rds <- readRDS(file.path(bootstrapBin, "PACKAGES.rds"))
+  expect_equal(unname(rds[, "Package"]), unname(index[, "Package"]))
+  renvZip <- list.files(bootstrapBin, pattern = "^renv_.*\\.zip$", full.names = TRUE)
+  expect_true("renv/DESCRIPTION" %in% utils::unzip(renvZip, list = TRUE)$Name)
 })

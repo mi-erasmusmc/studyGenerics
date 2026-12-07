@@ -25,7 +25,12 @@ bootstrapCellar <- function(path, targetOS, targetR, repos) {
   dir.create(packageDir, recursive = TRUE, showWarnings = FALSE)
   downloadIndexed(dependencies, db, packageDir, targetOS)
   tools::write_PACKAGES(sourceDir, type = "source")
-  tools::write_PACKAGES(packageDir, type = targetFileType(targetOS))
+  # These binaries come from the target repository and already have index records.
+  index <- db[dependencies, setdiff(colnames(db), c("Repository", "Path")), drop = FALSE]
+  write.dcf(index, file.path(packageDir, "PACKAGES"))
+  compressed <- gzfile(file.path(packageDir, "PACKAGES.gz"), "wt")
+  tryCatch(write.dcf(index, compressed), finally = close(compressed))
+  saveRDS(index, file.path(packageDir, "PACKAGES.rds"), compress = "xz")
   writeBootstrapScript(bootstrapDir, targetOS, targetR, dependencies)
   cli::cli_alert_success(
     "Bootstrap for studyGenerics {description$Version} ({length(dependencies)} dependencies) saved in {.path {bootstrapDir}}."
@@ -77,6 +82,17 @@ isSourcePackage <- function(path) {
 
 # Directory with the source of the running studyGenerics
 studyGenericsSource <- function(repos) {
+  checkout <- Sys.getenv("STUDYGENERICS_SOURCE")
+  if (nzchar(checkout)) {
+    version <- as.character(getNamespaceVersion("studyGenerics"))
+    if (isSourcePackage(checkout)) {
+      description <- read.dcf(file.path(checkout, "DESCRIPTION"), fields = c("Package", "Version"))
+      if (identical(as.vector(description), c("studyGenerics", version))) {
+        return(normalizePath(checkout, winslash = "/"))
+      }
+    }
+    cli::cli_abort("{.envvar STUDYGENERICS_SOURCE} must point to a source checkout of studyGenerics {version}.")
+  }
   namespacePath <- getNamespaceInfo("studyGenerics", "path")
   if (isSourcePackage(namespacePath)) {
     # loaded with pkgload / devtools from a source checkout

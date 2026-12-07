@@ -70,6 +70,8 @@ jobs:
           needs: check
 
       - uses: r-lib/actions/check-r-package@v2
+        env:
+          STUDYGENERICS_SOURCE: ${{ github.workspace }}
         with:
           upload-snapshots: true
           error-on: '"error"'
