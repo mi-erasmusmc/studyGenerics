@@ -1,3 +1,7 @@
+# studyGenerics (development version)
+
+* `adjustInGefCohort()` moves matching InGef outpatient cohort entries to the first day of their calendar quarter (#185).
+
 # studyGenerics 0.3.0
 
 * `installCellar()` requires `project` and keeps renv settings local.
