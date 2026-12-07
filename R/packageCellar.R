@@ -225,6 +225,7 @@ installCellar <- function(
   withr::local_envvar(
     c(
       RENV_CONFIG_CACHE_ENABLED = "FALSE",
+      RENV_PATHS_CELLAR = normalizePath(path, winslash = "/"),
       RENV_PATHS_ROOT = library,
       RENV_PATHS_LIBRARY = library,
       RENV_PATHS_LIBRARY_ROOT = library,

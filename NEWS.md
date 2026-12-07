@@ -4,6 +4,11 @@
 
 # studyGenerics 0.3.0
 
+* `insertStructure()` declares study dependencies for the developer to install.
+* New studies include PostgreSQL instructions using `host = server`.
+* `installCellar()` restores packages from the supplied cellar.
+* The offline restore test checks the locked version in the requested library.
+
 * `installCellar()` requires `project` and keeps renv settings local.
 * Fixed GitHub installs in renv projects.
 * `pullConceptsAtlas()` refreshes only the selected category folder.
