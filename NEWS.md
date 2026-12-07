@@ -1,5 +1,6 @@
 # studyGenerics (development version)
 
+* `asCohortCharacteristicsResult()` converts PatientProfiles summaries for cohort characteristics tables (#189).
 * `adjustInGefCohort()` moves matching InGef outpatient cohort entries to the first day of their calendar quarter (#185).
 
 # studyGenerics 0.3.0

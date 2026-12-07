@@ -61,6 +61,7 @@ Imports:
 Config/roxygen2/version: 8.1.0
 Suggests:
     CDMConnector,
+    CohortCharacteristics,
     DBI,
     desc,
     duckdb,
@@ -70,11 +71,13 @@ Suggests:
     jsonvalidate,
     knitr,
     lubridate,
-    omopgenerics,
+    omopgenerics (>= 1.4.1),
+    PatientProfiles,
     purrr,
     rmarkdown,
     RJSONIO,
-    testthat (>= 3.2.0)
+    testthat (>= 3.2.0),
+    visOmopResults
 Config/testthat/edition: 3
 URL: https://mi-erasmusmc.github.io/studyGenerics/, https://github.com/mi-erasmusmc/studyGenerics
 VignetteBuilder: knitr
