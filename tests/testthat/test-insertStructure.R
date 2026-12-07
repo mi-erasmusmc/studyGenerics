@@ -1,5 +1,9 @@
-test_that("insertStructure works", {
-  skip_on_cran()
+test_that("insertStructure creates the study and declares its dependencies offline", {
+  local_mocked_bindings(
+    init = function(...) stop("Unexpected renv initialization"),
+    install = function(...) stop("Unexpected package installation"),
+    .package = "renv"
+  )
   testParent <- withr::local_tempdir()
   testProject <- file.path(testParent, "P1-C1-001")
   dir.create(testProject)
@@ -8,10 +12,7 @@ test_that("insertStructure works", {
     path = testProject,
     n_obj = 3
   )
-  # Expect installed packages
-  expect_true(dir.exists(file.path(testProject, "renv")))
-  expect_true(file.exists(file.path(testProject, "renv.lock")))
-  installed_pkgs <- c(
+  expected_imports <- c(
     "omopgenerics",
     "PhenotypeR",
     "DrugExposureDiagnostics",
@@ -26,13 +27,13 @@ test_that("insertStructure works", {
   description <- read.dcf(file.path(testProject, "DESCRIPTION"))
   expect_equal(unname(description[1, "Package"]), "P1C1001")
   expect_false(dir.exists(file.path(testParent, "P1C1001")))
-  imported_pkgs <- description[1, "Imports"]
-  for (pkg in installed_pkgs) {
-    expect_true(grepl(pkg, imported_pkgs))
-  }
+  imports <- trimws(strsplit(description[1, "Imports"], ",", fixed = TRUE)[[1]])
+  expect_setequal(imports, expected_imports)
+  expect_equal(unname(description[1, "Remotes"]), "darwin-eu/DarwinShinyModules")
   # Expect inserted docs
   expect_true(file.exists(file.path(testProject, "NEWS.md")))
-  expect_true(file.exists(file.path(testProject, "README.Rmd")))
+  expect_equal(readLines(file.path(testProject, "README.Rmd")), defaultContentREADME("P1C1001"))
+  expect_equal(readLines(file.path(testProject, "instructions.md")), defaultContentInstructions("P1C1001"))
   expect_true(file.exists(file.path(testProject, "LICENSE.md")))
   # Expect inserted study files
   expect_true(dir.exists(file.path(testProject, "R")))
@@ -50,7 +51,7 @@ test_that("insertStructure works", {
   expect_true(dir.exists(file.path(testProject, "inst", "cohorts")))
   expect_true(dir.exists(file.path(testProject, "inst", "concept_sets")))
   expect_true(dir.exists(file.path(testProject, "extras")))
-  expect_true(file.exists(file.path(testProject, "extras", "CodeToRun.R")))
+  expect_equal(readLines(file.path(testProject, "extras", "CodeToRun.R")), defaultContentCodeToRun("P1C1001"))
   expect_true(file.exists(file.path(testProject, "extras", "pullConceptSetsFromAtlas.R")))
   # Expect inserted tests
   for (script in list.files(file.path(testProject, "R"))) {
@@ -62,56 +63,6 @@ test_that("insertStructure works", {
   }
 })
 
-test_that("createCohortsFun inserted into createCohorts.R", {
-  skip_on_cran()
-  testProject <- withr::local_tempdir()
-  usethis::create_package(
-    testProject,
-    open = FALSE
-  )
-  renv::init(project = testProject, load = FALSE)
-  renv::install(
-    "usethis",
-    project = testProject
-  )
-  usethis::with_project(testProject, {
-    usethis::use_r("createCohorts", open = FALSE)
-  })
-  path <- file.path(
-      testProject,
-      "R",
-      "createCohorts.R"
-    )
-  writeLines(createCohortsFun(), path)
-  readLines(path) |>
-    expect_equal(createCohortsFun())
-})
-
-test_that("runDiagnosticsFun inserted into runDiagnostics.R", {
-  skip_on_cran()
-  testProject <- withr::local_tempdir()
-  usethis::create_package(
-    testProject,
-    open = FALSE
-  )
-  renv::init(project = testProject, load = FALSE)
-  renv::install(
-    "usethis",
-    project = testProject
-  )
-  usethis::with_project(testProject, {
-    usethis::use_r("runDiagnostics", open = FALSE)
-  })
-  path <- file.path(
-    testProject,
-    "R",
-    "runDiagnosticsFun.R"
-  )
-  writeLines(runDiagnosticsFun(), path)
-  readLines(path) |>
-    expect_equal(runDiagnosticsFun())
-})
-
 test_that("runStudyFun creates a workflow for each objective", {
   workflow <- runStudyFun(n_obj = 2)
 
@@ -120,38 +71,8 @@ test_that("runStudyFun creates a workflow for each objective", {
   expect_false(any(grepl("objective3", workflow)))
 })
 
-test_that("defaultContent functions inserted into README.Rmd, instructions.md and CodeToRun.R", {
-  skip_on_cran()
-  testProject <- withr::local_tempdir()
-  usethis::create_package(
-    testProject,
-    open = FALSE
-  )
-  renv::init(project = testProject, load = FALSE)
-  renv::install(
-    "usethis",
-    project = testProject
-  )
-  usethis::with_project(testProject, {
-    usethis::use_readme_rmd(open = FALSE)
-    invisible(file.create("instructions.md"))
-    invisible(file.create("CodeToRun.R"))
-  })
-
-  studyNumber <- "P1-C1-001"
-
-  path <- file.path(testProject, "README.Rmd")
-  writeLines(defaultContentREADME(studyNumber), path)
-  readLines(path) |>
-    expect_equal(defaultContentREADME(studyNumber))
-
-  path <- file.path(testProject, "instructions.md")
-  writeLines(defaultContentInstructions(studyNumber), path)
-  readLines(path) |>
-    expect_equal(defaultContentInstructions(studyNumber))
-
-  path <- file.path(testProject, "CodeToRun.R")
-  writeLines(defaultContentCodeToRun(studyNumber), path)
-  readLines(path) |>
-    expect_equal(defaultContentCodeToRun(studyNumber))
+test_that("the PostgreSQL example passes the server address as host", {
+  instructions <- trimws(defaultContentInstructions("P1C1001"))
+  expect_true("host = server," %in% instructions)
+  expect_false("server = server," %in% instructions)
 })

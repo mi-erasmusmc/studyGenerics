@@ -1,8 +1,9 @@
 #' Set up study structure
 #'
 #' Creates the standard structure required for a new OMOP study package.
-#' It includes standard folders, R scripts, test and documentation files and it
-#' installs a default list of DARWIN EU®/OHDSI packages.
+#' It creates folders, R scripts, tests and documentation and declares the
+#' standard DARWIN EU®/OHDSI dependencies in the study package DESCRIPTION.
+#' The study developer can then install the dependencies and create a lockfile.
 #'
 #' @param studyName Character string identifying the study, for example
 #' `"P1-C1-001"`. Hyphens and spaces are removed to create the package name.
@@ -60,25 +61,28 @@ insertStructure <- function(
     cli::cli_abort("{.path {path}} already contains a package DESCRIPTION file.")
   }
 
+  requireInstall("rmarkdown")
+  requireInstall("testthat")
+  path <- normalizePath(path, winslash = "/")
+  study_packages <- c(
+    "omopgenerics", "PhenotypeR", "DrugExposureDiagnostics",
+    "CohortConstructor", "IncidencePrevalence", "DrugUtilisation",
+    "CohortCharacteristics", "CohortSurvival", "visOmopResults",
+    "DarwinShinyModules"
+  )
   usethis::create_package(
     path = path,
-    fields = list(Package = package_name),
+    fields = list(
+      Package = package_name,
+      Imports = paste(study_packages, collapse = ", "),
+      Remotes = "darwin-eu/DarwinShinyModules"
+    ),
     check_name = FALSE,
     open = FALSE
   )
-  renv::init(project = path, bare = TRUE, load = FALSE, restart = FALSE)
-
-  # Set up structure at specified project path
-  studyNumber <- stringr::str_extract(
-    studyName,
-    "P[0-9]{1}-C[0-9]{1}-[0-9]{3}([/|-]C[0-9]{1}-[0-9]{3})?"
-    )
+  usethis::local_project(path)
 
   cli::cli_h1("Setting up study package structure")
-
-  cli::cli_alert_info("Installing package bundle...")
-  installPackageBundle(path)
-
   cli::cli_alert_info("Inserting documentation files...")
   insertDocs(package_name, path)
 
@@ -91,94 +95,9 @@ insertStructure <- function(
   cli::cli_alert_success("Package structure created successfully.")
 }
 
-#' Install default package bundle
-#'
-#' Installs a predefined set of DARWIN EU®/OHDSI packages into the study project
-#' and updates their dependencies. The standard package list includes the packages
-#' omopgenerics, PhenotypeR, DrugExposureDiagnostics, CohortConstructor,
-#' IncidencePrevalence, DrugUtilisation, CohortCharacteristics, CohortSurvival,
-#' visOmopResults and DarwinShinyModules.
-#'
-#' @param path A valid path to the study project in character.
-#'
-#' @return
-#' An invisible list of the installed packages.
-installPackageBundle <- function(path) {
-
-  # Install default package bundle
-  complete_darwin <- list(
-    cran = c(
-      "omopgenerics",
-      "PhenotypeR",
-      "DrugExposureDiagnostics",
-      "CohortConstructor",
-      "IncidencePrevalence",
-      "DrugUtilisation",
-      "CohortCharacteristics",
-      "CohortSurvival",
-      "visOmopResults"
-    ),
-    github = c(
-      "darwin-eu/DarwinShinyModules"
-    )
-  )
-
-  if (!dir.exists(file.path(path, "renv"))) {
-    cli::cli_abort(
-      message = c(
-        "x" = "No renv detected in {.path {path}}.",
-        "i" = "Need to initialize the environment with {.fn renv::init} first."
-      )
-    )
-  }
-
-  # withr::with_dir(path, {
-    # Install packages with renv
-    renv::install(
-      packages = complete_darwin$cran,
-      project = path
-    )
-    renv::install(
-      packages = complete_darwin$github,
-      project = path
-    )
-
-    # Add dependencies (default type = "Imports")
-    pkg_names <- c(
-      complete_darwin$cran,
-      basename(complete_darwin$github)
-    )
-
-    if (!requireNamespace("usethis", quietly = TRUE)) {
-      cli::cli_inform(
-        "Installing required package: 'usethis'"
-      )
-      renv::install(
-        packages = "usethis",
-        project = path
-      )
-    }
-
-    withr::with_dir(path, {
-      for (pkg in pkg_names) {
-        usethis::use_package(pkg)
-      }
-    })
-
-    # Update lockfile
-    renv::snapshot(
-      project = path
-    )
-  # })
-
-  # Return invisible package list
-  invisible(pkg_names)
-
-}
-
 #' Insert default documentation files
 #'
-#' Creates default `NEWS.md`, `README.Rmd` and `LICENSE.md` (Apache License 2.0) files.
+#' Creates `NEWS.md`, `README.Rmd`, `instructions.md` and an Apache `LICENSE.md`.
 #'
 #' @param  studyNumber Character string identifying the study number, e.g. `"P1-C1-001"`.
 #' @param path A valid path to the study project in character.
@@ -197,11 +116,7 @@ insertDocs <- function(
     usethis::use_readme_rmd(open = FALSE)
     writeLines(defaultContentREADME(studyNumber), file.path(path, "README.Rmd"))
     # instructions.md
-    if (!"instructions.md" %in% existing_files) {
-      cli::cli_alert_info("There is no\"instructions.md\" file.")
-    } else {
-      writeLines(defaultContentInstructions(studyNumber), file.path(path, "instructions.md"))
-    }
+    writeLines(defaultContentInstructions(studyNumber), file.path(path, "instructions.md"))
     # LICENSE.md
     if ("LICENSE" %in% existing_files) {
       unlink(file.path(path, "LICENSE"))
@@ -658,6 +573,10 @@ defaultContentREADME <- function(studyNumber) {
     "",
     "(add text from HMA-EMA Study Catalogue here)",
     "",
+    "**Study development:**",
+    "",
+    "From the new project, run `renv::init(bare = TRUE)`, `renv::install()` and `renv::snapshot()` to install the declared dependencies and create the lockfile for study partners.",
+    "",
     "**Instructions:**",
     "",
     "The instructions on how to run the study code are provided in the [instructions.md](instructions.md) file.",
@@ -700,7 +619,6 @@ defaultContentInstructions <- function(studyNumber) {
     "Restore the project library from the lock file:",
     "",
     "```r",
-    "renv::init()",
     "renv::restore()",
     "```",
     "",
@@ -748,7 +666,7 @@ defaultContentInstructions <- function(studyNumber) {
     "",
     "conn <- DBI::dbConnect(",
     "   drv = RPostgres::Postgres(), # or the driver for another DBMS",
-    "   server = server,",
+    "   host = server,",
     "   user = user,",
     "   password = password,",
     "   port = port",
@@ -805,11 +723,7 @@ defaultContentCodeToRun <- function(studyNumber) {
     "# SECTION 1: Install dependencies",
     "# ******************************************************",
     "",
-    "# Install renv if needed",
-    "install.packages(\"renv\")",
-    "",
-    "# Build or restore the project library from the lock file",
-    "renv::init()",
+    "# With renv installed, restore the project library from the supplied lockfile",
     "renv::restore()",
     "",
     "# *******************************************************",

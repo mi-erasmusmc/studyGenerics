@@ -211,59 +211,44 @@ test_that("downloadGithub package to cellar", {
   )
 })
 
-test_that("installCellar", {
-  skip_on_cran()
-  # PREP ----------
-  testLockfile <- testthat::test_path(
-    "data",
-    "renv.lock"
-  )
-  testProject <- withr::local_tempdir()
-  renv::init(
-    project = testProject,
-    load = FALSE
-  )
-  file.copy(
-    from = testLockfile,
-    to = testProject,
-    overwrite = TRUE
-  )
-  envBefore <- Sys.getenv("RENV_PATHS_LIBRARY")
-  # EXECUTION -------
-  usethis::with_project(testProject, {
-    cellar_path <- file.path(testProject, "cellar")
-    library_path <- file.path(testProject, "library")
-    packageCellar(path = cellar_path)
-     # TEST ------------
-    expect_no_error({
-      installCellar(
-        path = cellar_path,
-        project = testProject,
-        library = library_path
-      )
-    })
-    renv::settings$use.cache(project = testProject) |>
-      expect_true()
-    Sys.getenv("RENV_PATHS_LIBRARY") |>
-      expect_equal(envBefore)
-    testProject <- usethis::proj_path()
-    testLibrary <- library_path
-    lockfileData <- renv::lockfile_read(
-      file.path(testProject, "renv.lock")
-    )
-    expectedPackages <- names(lockfileData$Packages)
-    installedPackages <- rownames(
-      utils::installed.packages(
-        lib.loc = testLibrary
-      )
-    )
-    expect_true(
-      any(expectedPackages %in% installedPackages)
-    )
-  })
-  # EXIT ------------
-  unlink(
-    testProject,
-    recursive = TRUE
-  )
+test_that("installCellar restores the locked version from the supplied cellar", {
+  project <- withr::local_tempdir()
+  cellar <- withr::local_tempdir()
+  library <- file.path(project, "library")
+  source <- withr::local_tempdir()
+  package <- file.path(source, "cellarfixture")
+  dir.create(package)
+  writeLines(c(
+    "Package: cellarfixture",
+    "Version: 1.2.3",
+    "Title: Offline Restore Fixture",
+    "Description: A local package for testing offline restore.",
+    "Author: Test Author",
+    "Maintainer: Test Author <test@example.org>",
+    "License: CC0"
+  ), file.path(package, "DESCRIPTION"))
+  file.create(file.path(package, "NAMESPACE"))
+  withr::with_dir(source, utils::tar(
+    file.path(cellar, "cellarfixture_1.2.3.tar.gz"),
+    "cellarfixture", compression = "gzip", tar = "internal"
+  ))
+
+  repo <- "http://127.0.0.1:1"
+  withr::local_envvar(c(
+    RENV_CONFIG_REPOS_OVERRIDE = repo,
+    RENV_PATHS_CELLAR = withr::local_tempdir()
+  ))
+  jsonlite::write_json(list(
+    R = list(Version = as.character(getRversion()), Repositories = list(list(Name = "CRAN", URL = repo))),
+    Packages = list(cellarfixture = list(
+      Package = "cellarfixture", Version = "1.2.3", Source = "Repository", Repository = "CRAN"
+    ))
+  ), file.path(project, "renv.lock"), auto_unbox = TRUE)
+
+  before <- Sys.getenv(c("RENV_PATHS_CELLAR", "RENV_PATHS_LIBRARY"))
+  installCellar(path = cellar, project = project, library = library)
+
+  expect_equal(as.character(utils::packageVersion("cellarfixture", lib.loc = library)), "1.2.3")
+  expect_identical(Sys.getenv(names(before)), before)
+  expect_true(renv::settings$use.cache(project = project))
 })

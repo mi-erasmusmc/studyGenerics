@@ -60,9 +60,14 @@ It adds the following files and folders to an existing study package:
     ├── man/
     ├── tests/
     │   └── testthat/test-*.R
+    ├── instructions.md
     ├── LICENSE.md
     ├── NEWS.md
     └── README.Rmd
+
+From the new project, run `renv::init(bare = TRUE)`, `renv::install()` and
+`renv::snapshot()` to install the declared dependencies and create the lockfile
+for study partners.
 
 ### Download concept sets from ATLAS
 

@@ -20,8 +20,9 @@ No return value.
 }
 \description{
 Creates the standard structure required for a new OMOP study package.
-It includes standard folders, R scripts, test and documentation files and it
-installs a default list of DARWIN EU®/OHDSI packages.
+It creates folders, R scripts, tests and documentation and declares the
+standard DARWIN EU®/OHDSI dependencies in the study package DESCRIPTION.
+The study developer can then install the dependencies and create a lockfile.
 }
 \examples{
 \dontrun{
