@@ -142,5 +142,15 @@ test_that("packageCellar builds a Windows cellar with approximate versions", {
   expect_equal(manifest$pkgType, "win.binary")
   bootstrapBin <- file.path(path, "bootstrap", "bin", "windows", "contrib", "4.4")
   expect_true(file.exists(file.path(bootstrapBin, "PACKAGES")))
-  expect_true(any(grepl("^renv_.*\\.zip$", list.files(bootstrapBin))))
+  index <- read.dcf(file.path(bootstrapBin, "PACKAGES"))
+  expect_setequal(
+    paste0(index[, "Package"], "_", index[, "Version"], ".zip"),
+    list.files(bootstrapBin, pattern = "\\.zip$")
+  )
+  compressed <- gzfile(file.path(bootstrapBin, "PACKAGES.gz"), "rt")
+  expect_equal(tryCatch(read.dcf(compressed), finally = close(compressed)), index)
+  rds <- readRDS(file.path(bootstrapBin, "PACKAGES.rds"))
+  expect_equal(unname(rds[, "Package"]), unname(index[, "Package"]))
+  renvZip <- list.files(bootstrapBin, pattern = "^renv_.*\\.zip$", full.names = TRUE)
+  expect_true("renv/DESCRIPTION" %in% utils::unzip(renvZip, list = TRUE)$Name)
 })
