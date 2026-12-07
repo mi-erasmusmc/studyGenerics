@@ -98,6 +98,21 @@ test_that("bootstrap script is valid R and lists the dependencies", {
   expect_true(any(grepl("\"renv\"", content, fixed = TRUE)))
 })
 
+test_that("the bootstrap accepts only a source checkout of the running studyGenerics version", {
+  checkout <- withr::local_tempdir()
+  withr::local_envvar(STUDYGENERICS_SOURCE = checkout)
+  dir.create(file.path(checkout, "R"))
+  description <- file.path(checkout, "DESCRIPTION")
+  version <- as.character(getNamespaceVersion("studyGenerics"))
+  writeLines(c("Package: studyGenerics", paste("Version:", version)), description)
+  expect_equal(studyGenericsSource(character()), normalizePath(checkout, winslash = "/"))
+
+  writeLines(c("Package: otherPackage", paste("Version:", version)), description)
+  expect_error(studyGenericsSource(character()), "STUDYGENERICS_SOURCE")
+  writeLines(c("Package: studyGenerics", "Version: 9999.0.0"), description)
+  expect_error(studyGenericsSource(character()), "STUDYGENERICS_SOURCE")
+})
+
 test_that("packageCellar builds a Windows cellar with approximate versions", {
   skip_on_cran()
   project <- withr::local_tempdir()

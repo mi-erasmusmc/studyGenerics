@@ -77,6 +77,17 @@ isSourcePackage <- function(path) {
 
 # Directory with the source of the running studyGenerics
 studyGenericsSource <- function(repos) {
+  checkout <- Sys.getenv("STUDYGENERICS_SOURCE")
+  if (nzchar(checkout)) {
+    version <- as.character(getNamespaceVersion("studyGenerics"))
+    if (isSourcePackage(checkout)) {
+      description <- read.dcf(file.path(checkout, "DESCRIPTION"), fields = c("Package", "Version"))
+      if (identical(as.vector(description), c("studyGenerics", version))) {
+        return(normalizePath(checkout, winslash = "/"))
+      }
+    }
+    cli::cli_abort("{.envvar STUDYGENERICS_SOURCE} must point to a source checkout of studyGenerics {version}.")
+  }
   namespacePath <- getNamespaceInfo("studyGenerics", "path")
   if (isSourcePackage(namespacePath)) {
     # loaded with pkgload / devtools from a source checkout

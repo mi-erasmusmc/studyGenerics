@@ -30,6 +30,8 @@ jobs:
           needs: coverage
 
       - name: Test coverage
+        env:
+          STUDYGENERICS_SOURCE: ${{ github.workspace }}
         run: |
           cov <- covr::package_coverage(
             quiet = FALSE,
