@@ -1,8 +1,17 @@
-# studyGenerics 0.2.1
+# studyGenerics 0.3.0
 
-* `packageCellar` and `installCellar()` requires specific path argument.
-
-* `defaultContentInstructions()`, removed extra header from.  
+* `installCellar()` now requires the `project` argument.
+* `installCellar()` now disables the renv cache only during installation.
+* `installCellar()` now restores the previous renv path settings after installation.
+* GitHub installation now finds dependencies such as `stringr` in the active renv project.
+* `pullConceptsAtlas()` now replaces the whole category folder on refresh, including hidden files and empty subfolders.
+* `pullConceptsAtlas()` now rejects category paths that point outside the output directory.
+* The generated study instructions now show a PostgreSQL driver in the database connection example.
+* The generated study instructions now show the results guidance as a paragraph.
+* The generated `CodeToRun.R` now uses `db_name` for the study database name throughout the example.
+* The generated database and CDM connection examples now indent their arguments consistently.
+* The `insertStudyFiles()` help now documents `studyNumber` and the required project path.
+* The README template and ATLAS name cleanup now use portable text escapes for special characters.
 
 # studyGenerics 0.2.0
 
