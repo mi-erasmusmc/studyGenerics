@@ -4,31 +4,32 @@
 \alias{installCellar}
 \title{\code{installCellar()} installs files already saved in a cellar}
 \usage{
-installCellar(path, project, library, lockfile)
+installCellar(path, project, library = renv::paths$library(project = project), lockfile)
 }
 \arguments{
 \item{path}{Character string giving the cellar path. This must be supplied explicitly.}
 
 \item{project}{Character string giving the project path. This must be supplied explicitly.}
 
-\item{library}{Character string giving the library path. This must be supplied explicitly.}
+\item{library}{Destination library. Defaults to the project's renv library.}
 
-\item{lockfile}{Character string giving the lockfile path. If omitted, defaults to \code{renv.lock} at the base level of \code{project}.}
+\item{lockfile}{Character string giving the lockfile path. If omitted, defaults to \code{cellar.lock} in the cellar when present (the versions saved by \code{\link[=packageCellar]{packageCellar()}}), otherwise \code{renv.lock} at the base level of \code{project}.}
 }
 \value{
 Invisible
 }
 \description{
-\code{installCellar()} installs files already saved in a cellar
+Restores the packages saved by \code{\link[=packageCellar]{packageCellar()}} without internet access.
+On a machine without studyGenerics, first run \code{bootstrap/INSTALL.R} from the
+cellar to install it.
 }
 \examples{
 
 \dontrun{
-# It will install all packages in the cellar
+project <- file.path(tempdir(), "project")
 installCellar(
   path = file.path(tempdir(), "cellar"),
-  project = file.path(tempdir(), "project"),
-  library = file.path(tempdir(), "library")
+  project = project
 )
 }
 }
