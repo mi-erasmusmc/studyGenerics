@@ -6,6 +6,8 @@
 
 # studyGenerics 0.3.0
 
+* The `insertStructure()` example documents and checks the temporary study package.
+* The offline cellar installation test now runs only outside CRAN checks.
 * `insertStructure()` declares study dependencies for the developer to install.
 * New studies include PostgreSQL instructions using `host = server`.
 * `installCellar()` restores packages from the supplied cellar.
