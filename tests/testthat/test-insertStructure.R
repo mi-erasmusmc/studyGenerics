@@ -63,6 +63,23 @@ test_that("insertStructure creates the study and declares its dependencies offli
   }
 })
 
+test_that("insertStructure creates a package without a DARWIN study number", {
+  path <- withr::local_tempdir()
+  expect_warning(
+    insertStructure("Example Study", path),
+    "DARWIN study number"
+  )
+  description <- read.dcf(file.path(path, "DESCRIPTION"))
+  expect_equal(unname(description[1, "Package"]), "ExampleStudy")
+  expect_true(file.exists(file.path(path, "R", "runStudy.R")))
+})
+
+test_that("insertStructure rejects invalid package names", {
+  path <- withr::local_tempdir()
+  expect_error(insertStructure("123Study", path), "valid R package name")
+  expect_false(file.exists(file.path(path, "DESCRIPTION")))
+})
+
 test_that("runStudyFun creates a workflow for each objective", {
   workflow <- runStudyFun(n_obj = 2)
 

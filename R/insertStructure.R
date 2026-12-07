@@ -6,7 +6,8 @@
 #' The study developer can then install the dependencies and create a lockfile.
 #'
 #' @param studyName Character string identifying the study, for example
-#' `"P1-C1-001"`. Hyphens and spaces are removed to create the package name.
+#' `"P1-C1-001"`. Hyphens, spaces and slashes are removed to create the package name.
+#' Names without a DARWIN study number are accepted with a warning.
 #' @param path Character string identifying an existing study folder in which
 #' the package will be created.
 #' @param n_obj Number of study objectives, default `n_obj = 3`.
@@ -50,12 +51,7 @@ insertStructure <- function(
     )
   }
   if (!grepl("P[0-9]{1}C[0-9]{1}[0-9]{3}(C[0-9]{1}[0-9]{3})?", package_name)) {
-    cli::cli_abort(
-      message = c(
-        "x" = "{.arg studyName} doesn't contain a valid study number.",
-        "i" = "Please include in the name the study number in the format \"PX-CY-ZZZ.\""
-      )
-    )
+    cli::cli_warn("{.arg studyName} has no DARWIN study number (e.g. P1-C1-001).")
   }
   if (file.exists(file.path(path, "DESCRIPTION"))) {
     cli::cli_abort("{.path {path}} already contains a package DESCRIPTION file.")
