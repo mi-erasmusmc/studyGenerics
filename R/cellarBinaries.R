@@ -141,7 +141,7 @@ downloadIndexed <- function(packages, db, destdir, targetOS) {
   }
   # For file:// mirrors R returns the original archives without copying them.
   files <- downloaded[, 2]
-  local <- dirname(normalizePath(files)) != normalizePath(destdir)
+  local <- normalizePath(dirname(files), winslash = "/") != normalizePath(destdir, winslash = "/")
   if (any(local) && !all(file.copy(files[local], destdir, overwrite = TRUE))) {
     cli::cli_abort("Could not copy the local mirror archives into {.path {destdir}}.")
   }
