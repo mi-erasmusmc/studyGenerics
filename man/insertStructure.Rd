@@ -37,10 +37,10 @@ studyGenerics::insertStructure(
 )
 
 # - Initialize NAMESPACE
-devtools::document()
+devtools::document(pkg = study_path)
 
 # - Check package is valid
-devtools::check()
+devtools::check(pkg = study_path)
 }
 
 }

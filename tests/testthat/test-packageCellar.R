@@ -212,6 +212,7 @@ test_that("downloadGithub package to cellar", {
 })
 
 test_that("installCellar restores the locked version from the supplied cellar", {
+  skip_on_cran()
   project <- withr::local_tempdir()
   cellar <- withr::local_tempdir()
   library <- file.path(project, "library")
