@@ -1,0 +1,67 @@
+# Install complete cellars from explicit local archives so packages visible in
+# the tools or system library cannot satisfy the project-library check.
+installCompleteCellar <- function(path, project, library, lockfile) {
+  records <- renv::lockfile_read(lockfile)$Packages
+  binary <- switch(currentTargetOS(), windows = ".zip", macos = ".tgz", NULL)
+
+  bootstrapRenv <- character()
+  # Earlier complete cellars sometimes supplied renv only in bootstrap/.
+  if (is.null(records$renv)) {
+    bootstrapDir <- file.path(path, "bootstrap", binaryContribPath(currentTargetOS(), currentTargetR()))
+    bootstrapRenv <- list.files(bootstrapDir, pattern = "^renv_[0-9.]+\\.(zip|tgz)$", full.names = TRUE)
+    if (length(bootstrapRenv) != 1L) {
+      cli::cli_abort("Missing renv in {.file {lockfile}} and in the bootstrap. Rebuild the cellar.")
+    }
+    version <- sub("^renv_(.*)\\.(zip|tgz)$", "\\1", basename(bootstrapRenv))
+    records$renv <- list(Package = "renv", Version = version, Source = "Repository",
+                         Repository = "CRAN")
+  }
+
+  needed <- cellarMismatches(records, library)
+  if (length(needed)) {
+    for (name in names(records)) {
+      record <- records[[name]]
+      id <- if (isCranRecord(record)) record$Version else record$RemoteSha %||% record$Version
+      stem <- paste0(name, "_", id)
+      files <- paste0(stem, c(binary, ".tar.gz"))
+      candidates <- c(file.path(path, files), file.path(path, name, files))
+      if (name == "renv") {
+        candidates <- c(candidates, bootstrapRenv)
+      }
+      found <- candidates[file.exists(candidates)]
+      if (!length(found)) {
+        cli::cli_abort("Missing archive for {.pkg {name}} {record$Version} in {.path {path}}.")
+      }
+      records[[name]]$Path <- found[[1L]]
+    }
+
+    withr::local_options(list(
+      renv.config.repos.override = c(CRAN = paste0("file:///", sub("^/", "", path))),
+      renv.config.install.remotes = FALSE,
+      renv.config.pak.enabled = FALSE
+    ))
+    renv::install(
+      packages = unname(records), library = library, project = project,
+      rebuild = needed, prompt = FALSE, transactional = TRUE
+    )
+  }
+
+  mismatches <- cellarMismatches(records, library)
+  if (length(mismatches)) {
+    cli::cli_abort("Project library verification failed for {.pkg {mismatches}}. Check {.file {lockfile}}.")
+  }
+  cli::cli_alert_success("Verified {length(records)} package{?s} in {.path {library}}.")
+  invisible(NULL)
+}
+
+cellarMismatches <- function(records, library) {
+  installed <- utils::installed.packages(lib.loc = library, fields = "RemoteSha", noCache = TRUE)
+  matches <- vapply(records, function(record) {
+    name <- record$Package
+    name %in% rownames(installed) &&
+      identical(unname(installed[name, "Version"]), record$Version) &&
+      (isCranRecord(record) || is.null(record$RemoteSha) ||
+         identical(unname(installed[name, "RemoteSha"]), record$RemoteSha))
+  }, logical(1))
+  names(records)[!matches]
+}

@@ -1,5 +1,10 @@
 # studyGenerics (development version)
 
+* `packageCellar()` builds a Windows cellar with a standalone offline bootstrap (#183).
+* Binary downloads use the selected mirror even in a vanilla R session.
+* A complete cellar preserves pinned GitHub dependencies and includes renv.
+* `installCellar()` restores and verifies locked versions and GitHub commits in the project library.
+
 * `codelistByConcept()` creates a codelist entry for each included concept and applies exclusions across the set.
 * `insertStructure()` now warns and creates the package when the study name lacks a DARWIN study number (#188).
 * `asCohortCharacteristicsResult()` converts PatientProfiles summaries for cohort characteristics tables (#189).

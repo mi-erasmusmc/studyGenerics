@@ -42,9 +42,23 @@ test_that("packageCellar saves single cran and github package to cellar", {
     list.files(
       cellar_path
     ) |> 
-      stringr::str_detect("DarwinShinyModules_260ebe58bc7d5e13fcdc8bc4254749abc85f0320.tar.gz") |> 
-      any() |> 
+      stringr::str_detect("DarwinShinyModules_260ebe58bc7d5e13fcdc8bc4254749abc85f0320.tar.gz") |>
+      any() |>
       expect_true()
+    # Windows binaries, adjusted lockfile, manifest and bootstrap
+    list.files(cellar_path, pattern = "\\.zip$") |>
+      length() |>
+      expect_gt(0)
+    expect_true(file.exists(file.path(cellar_path, "cellar.lock")))
+    manifest <- jsonlite::read_json(file.path(cellar_path, "cellar.json"))
+    expect_equal(manifest$targetOS, "windows")
+    expect_true(file.exists(file.path(cellar_path, "bootstrap", "INSTALL.R")))
+    list.files(
+      file.path(cellar_path, "bootstrap", "src", "contrib"),
+      pattern = "^studyGenerics_.*\\.tar\\.gz$"
+    ) |>
+      length() |>
+      expect_equal(1)
     # EXIT ------------
   })
   unlink(
@@ -141,7 +155,8 @@ test_that("packageList git repostitories", {
         DarwinShinyModules = list(
           Version = "0.7.1",
           RemoteRepo = "DarwinShinyModules", 
-          RemoteUsername = "darwin-eu", RemoteHost = "api.github.com", 
+          RemoteUsername = "darwin-eu", RemoteHost = "api.github.com",
+          RemoteSha = "260ebe58bc7d5e13fcdc8bc4254749abc85f0320",
           Hash = "89f480bbf075d972b4d92a5db35265f0", Requirements = c("DT", 
           "R", "R6", "checkmate", "dplyr", "flextable", "ggplot2", 
           "gt", "mirai", "plotly", "promises", "purrr", "qs2", "reactable", 
@@ -166,7 +181,8 @@ test_that("extractGithubList", {
         DarwinShinyModules = list(
           Version = "0.7.1",
           RemoteRepo = "DarwinShinyModules", 
-          RemoteUsername = "darwin-eu", RemoteHost = "api.github.com", 
+          RemoteUsername = "darwin-eu", RemoteHost = "api.github.com",
+          RemoteSha = "260ebe58bc7d5e13fcdc8bc4254749abc85f0320",
           Hash = "89f480bbf075d972b4d92a5db35265f0", Requirements = c("DT", 
           "R", "R6", "checkmate", "dplyr", "flextable", "ggplot2", 
           "gt", "mirai", "plotly", "promises", "purrr", "qs2", "reactable", 
