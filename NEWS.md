@@ -1,5 +1,6 @@
 # studyGenerics (development version)
 
+* `insertStructure()` now warns and creates the package when the study name lacks a DARWIN study number (#188).
 * `asCohortCharacteristicsResult()` converts PatientProfiles summaries for cohort characteristics tables (#189).
 * `adjustInGefCohort()` moves matching InGef outpatient cohort entries to the first day of their calendar quarter (#185).
 
