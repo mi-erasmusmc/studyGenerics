@@ -1,16 +1,31 @@
-## studyGenerics 0.3.0 release candidate
+## Resubmission of studyGenerics 0.3.0
 
-On 7 December 2026, `R CMD check --as-cran` on macOS arm64 with R 4.4.1
-reported 0 errors, 0 warnings and 2 notes for the source tarball.
-The notes identified a new submission and an inability to verify the current time.
-The examples, vignettes, and PDF and HTML manuals passed.
-The test suite passed 51 assertions and skipped 10 tests in CRAN mode.
+### Changes in response to CRAN review
 
-Hold submission until the cross-platform integration failures and the outstanding
-CRAN reviewer requests on automatic package installation and `installed.packages()`
-are resolved. [Package checks](https://github.com/mi-erasmusmc/studyGenerics/actions/runs/46726850111),
-[reviewer feedback](https://github.com/mi-erasmusmc/studyGenerics/issues/155),
-[cellar test follow-up](https://github.com/mi-erasmusmc/studyGenerics/issues/164).
+* The version-control helpers report completion with suppressible messages.
+* File-writing functions take explicit output paths. The `insertStructure()`
+  example uses the temporary study directory for both documentation and checking.
+* Creating a study declares its dependencies. Installation is a separate step
+  requested by the user. Examples and vignettes do not install packages during
+  checks. The integration test for the explicit offline installer skips on CRAN.
+* The cellar test checks the installed fixture with `packageVersion()` in the
+  specified library. The package and its tests no longer call `installed.packages()`.
+
+### R CMD check results
+
+On 7 December 2026, the same source tarball was checked with `R CMD check --as-cran`
+on macOS 27.0.1 (arm64).
+
+| R version | Errors | Warnings | Notes |
+| --- | ---: | ---: | ---: |
+| 4.4.1 | 0 | 0 | 2 |
+| R-devel 4.7.0 (2026-12-06 r91035) | 0 | 0 | 1 |
+
+Both versions reported the incoming feasibility note for a new submission.
+R 4.4.1 also reported that it could not verify the current time. Both runs
+passed 134 test assertions and skipped six CRAN-excluded tests. The examples,
+vignette rebuilds, and PDF and HTML manuals passed on both versions.
+The offline restoration test also passed separately outside CRAN mode.
 
 ## Third-party code
 
