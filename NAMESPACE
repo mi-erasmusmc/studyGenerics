@@ -2,6 +2,7 @@
 
 export(adjustInGefCohort)
 export(arrangeCdmNames)
+export(asCohortCharacteristicsResult)
 export(assertCdmNames)
 export(createResultsDir)
 export(devCheckout)
