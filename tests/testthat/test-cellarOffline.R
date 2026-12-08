@@ -53,6 +53,9 @@ test_that("missing archives fail before a complete restore can go online", {
 
 test_that("verification checks the target library, version and GitHub SHA", {
   lib <- withr::local_tempdir()
+  withrRecord <- list(Package = "withr", Version = as.character(utils::packageVersion("withr")),
+                      Source = "Repository", Repository = "CRAN")
+  expect_identical(cellarMismatches(list(withr = withrRecord), lib), "withr")
   meta <- file.path(lib, "cellarfixture", "Meta")
   dir.create(meta, recursive = TRUE)
   metadata <- readRDS(system.file("Meta", "package.rds", package = "withr"))
@@ -97,10 +100,9 @@ test_that("a complete cellar verifies local archives in the default project libr
   renv::lockfile_write(lock, file)
   installCellar(cellar, project)
   lib <- renv::paths$library(project = project)
-  installed <- installed.packages(lib.loc = lib, fields = "RemoteSha", noCache = TRUE)
-  expect_equal(unname(installed["renv", "Version"]), renvVersion)
-  expect_equal(unname(installed["cellarfixture", "RemoteSha"]), sha)
-  expect_equal(unname(installed["cellarfixture", "Version"]), "1.2.3")
+  expect_identical(as.character(utils::packageVersion("renv", lib.loc = lib)), renvVersion)
+  expect_identical(as.character(utils::packageVersion("cellarfixture", lib.loc = lib)), "1.2.3")
+  expect_identical(utils::packageDescription("cellarfixture", lib.loc = lib, fields = "RemoteSha"), sha)
 
   # The archive is still 1.2.3. An installer exit status alone is insufficient.
   lock$Packages$cellarfixture$Version <- "1.2.4"

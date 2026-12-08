@@ -28,6 +28,20 @@ test_that("descriptionDependencies drops versions and R", {
   expect_equal(descriptionDependencies(description), c("cli", "renv", "glue", "cpp11"))
 })
 
+test_that("only base and recommended dependency candidates are core packages", {
+  library <- withr::local_tempdir()
+  priorities <- c(basepkg = "base", recpkg = "recommended", ordinary = NA, unrelated = "base")
+  for (pkg in names(priorities)) {
+    meta <- file.path(library, pkg, "Meta")
+    dir.create(meta, recursive = TRUE)
+    description <- c(Package = pkg, Version = "1.0", Priority = priorities[[pkg]])
+    saveRDS(list(DESCRIPTION = description), file.path(meta, "package.rds"))
+  }
+
+  candidates <- c("basepkg", "recpkg", "ordinary", "missingpkg")
+  expect_identical(corePackages(candidates, library), c("basepkg", "recpkg"))
+})
+
 test_that("writeCellarLockfile records the versions saved in the cellar", {
   path <- withr::local_tempdir()
   lockfile <- testthat::test_path("data", "renv.lock")

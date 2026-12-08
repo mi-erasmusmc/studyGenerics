@@ -82,14 +82,23 @@ repositoryIndex <- function(repos, targetOS, targetR) {
   db
 }
 
-# Packages shipped with every R installation
-corePackages <- function() {
-  rownames(
-    utils::installed.packages(
-      lib.loc = .Library,
-      priority = c("base", "recommended")
-    )
+# A source directory with a DESCRIPTION alone is not an installed package.
+cellarPackageDescription <- function(package, library, fields) {
+  if (!file.exists(file.path(library, package, "Meta", "package.rds"))) {
+    return(NULL)
+  }
+  tryCatch(
+    utils::packageDescription(package, lib.loc = library, fields = fields, drop = FALSE),
+    error = function(e) NULL
   )
+}
+
+corePackages <- function(packages, library = .Library) {
+  core <- vapply(packages, function(package) {
+    description <- cellarPackageDescription(package, library, "Priority")
+    is.list(description) && description$Priority %in% c("base", "recommended")
+  }, logical(1))
+  packages[core]
 }
 
 dependencyClosure <- function(packages, db) {
@@ -99,10 +108,8 @@ dependencyClosure <- function(packages, db) {
     which = c("Depends", "Imports", "LinkingTo"),
     recursive = TRUE
   )
-  setdiff(
-    unique(c(packages, unlist(dependencies, use.names = FALSE))),
-    c("R", corePackages())
-  )
+  candidates <- setdiff(c(packages, unlist(dependencies, use.names = FALSE)), "R")
+  setdiff(candidates, corePackages(candidates))
 }
 
 isCranRecord <- function(record) {
