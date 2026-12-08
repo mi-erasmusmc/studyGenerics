@@ -8,24 +8,29 @@
 * Creating a study declares its dependencies. Installation is a separate step
   requested by the user. Examples and vignettes do not install packages during
   checks. The integration test for the explicit offline installer skips on CRAN.
-* The cellar test checks the installed fixture with `packageVersion()` in the
-  specified library. The package and its tests no longer call `installed.packages()`.
+* Cellar creation checks the priority of dependency candidates in R's system
+  library. Offline verification reads each locked package's version and, when
+  required, its GitHub commit from the target project library. The integration
+  test checks those fields independently. All three library-wide calls to
+  `installed.packages()` have been removed.
 
 ### R CMD check results
 
-On 7 December 2026, the same source tarball was checked with `R CMD check --as-cran`
-on macOS 27.0.1 (arm64).
+On 8 December 2026, we built the source tarball with R 4.6.2 and checked it
+with `R CMD check --as-cran` on macOS 27.0.1 (arm64).
 
 | R version | Errors | Warnings | Notes |
 | --- | ---: | ---: | ---: |
 | 4.4.1 | 0 | 0 | 2 |
+| 4.6.2 | 0 | 0 | 1 |
 | R-devel 4.7.0 (2026-12-06 r91035) | 0 | 0 | 1 |
 
-Both versions reported the incoming feasibility note for a new submission.
-R 4.4.1 also reported that it could not verify the current time. Both runs
-passed 134 test assertions and skipped six CRAN-excluded tests. The examples,
-vignette rebuilds, and PDF and HTML manuals passed on both versions.
-The offline restoration test also passed separately outside CRAN mode.
+All three runs reported the incoming feasibility note for a new submission.
+R 4.4.1 also reported that it could not verify the current time. Each run
+passed 194 assertions and skipped eight CRAN-excluded tests. The examples,
+vignette rebuilds, and PDF and HTML manuals passed on all three versions.
+All 74 cellar assertions passed outside CRAN mode on R 4.4.1, including the
+offline restore.
 
 ## Third-party code
 

@@ -55,13 +55,12 @@ installCompleteCellar <- function(path, project, library, lockfile) {
 }
 
 cellarMismatches <- function(records, library) {
-  installed <- utils::installed.packages(lib.loc = library, fields = "RemoteSha", noCache = TRUE)
   matches <- vapply(records, function(record) {
-    name <- record$Package
-    name %in% rownames(installed) &&
-      identical(unname(installed[name, "Version"]), record$Version) &&
+    installed <- cellarPackageDescription(record$Package, library, c("Version", "RemoteSha"))
+    is.list(installed) &&
+      identical(installed$Version, record$Version) &&
       (isCranRecord(record) || is.null(record$RemoteSha) ||
-         identical(unname(installed[name, "RemoteSha"]), record$RemoteSha))
+         identical(installed$RemoteSha, record$RemoteSha))
   }, logical(1))
   names(records)[!matches]
 }
