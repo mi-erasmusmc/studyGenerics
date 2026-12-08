@@ -1,11 +1,13 @@
 #' Set up study structure
 #'
 #' Creates the standard structure required for a new OMOP study package.
-#' It includes standard folders, R scripts, test and documentation files and it
-#' installs a default list of DARWIN EU®/OHDSI packages.
+#' It creates folders, R scripts, tests and documentation and declares the
+#' standard DARWIN EU®/OHDSI dependencies in the study package DESCRIPTION.
+#' The study developer can then install the dependencies and create a lockfile.
 #'
 #' @param studyName Character string identifying the study, for example
-#' `"P1-C1-001"`. Hyphens and spaces are removed to create the package name.
+#' `"P1-C1-001"`. Hyphens, spaces and slashes are removed to create the package name.
+#' Names without a DARWIN study number are accepted with a warning.
 #' @param path Character string identifying an existing study folder in which
 #' the package will be created.
 #' @param n_obj Number of study objectives, default `n_obj = 3`.
@@ -25,10 +27,10 @@
 #' )
 #'
 #' # - Initialize NAMESPACE
-#' devtools::document()
+#' devtools::document(pkg = study_path)
 #'
 #' # - Check package is valid
-#' devtools::check()
+#' devtools::check(pkg = study_path)
 #' }
 #'
 #' @export
@@ -49,36 +51,34 @@ insertStructure <- function(
     )
   }
   if (!grepl("P[0-9]{1}C[0-9]{1}[0-9]{3}(C[0-9]{1}[0-9]{3})?", package_name)) {
-    cli::cli_abort(
-      message = c(
-        "x" = "{.arg studyName} doesn't contain a valid study number.",
-        "i" = "Please include in the name the study number in the format \"PX-CY-ZZZ.\""
-      )
-    )
+    cli::cli_warn("{.arg studyName} has no DARWIN study number (e.g. P1-C1-001).")
   }
   if (file.exists(file.path(path, "DESCRIPTION"))) {
     cli::cli_abort("{.path {path}} already contains a package DESCRIPTION file.")
   }
 
+  requireInstall("rmarkdown")
+  requireInstall("testthat")
+  path <- normalizePath(path, winslash = "/")
+  study_packages <- c(
+    "omopgenerics", "PhenotypeR", "DrugExposureDiagnostics",
+    "CohortConstructor", "IncidencePrevalence", "DrugUtilisation",
+    "CohortCharacteristics", "CohortSurvival", "visOmopResults",
+    "DarwinShinyModules"
+  )
   usethis::create_package(
     path = path,
-    fields = list(Package = package_name),
+    fields = list(
+      Package = package_name,
+      Imports = paste(study_packages, collapse = ", "),
+      Remotes = "darwin-eu/DarwinShinyModules"
+    ),
     check_name = FALSE,
     open = FALSE
   )
-  renv::init(project = path, bare = TRUE, load = FALSE, restart = FALSE)
-
-  # Set up structure at specified project path
-  studyNumber <- stringr::str_extract(
-    studyName,
-    "P[0-9]{1}-C[0-9]{1}-[0-9]{3}([/|-]C[0-9]{1}-[0-9]{3})?"
-    )
+  usethis::local_project(path)
 
   cli::cli_h1("Setting up study package structure")
-
-  cli::cli_alert_info("Installing package bundle...")
-  installPackageBundle(path)
-
   cli::cli_alert_info("Inserting documentation files...")
   insertDocs(package_name, path)
 
@@ -91,94 +91,9 @@ insertStructure <- function(
   cli::cli_alert_success("Package structure created successfully.")
 }
 
-#' Install default package bundle
-#'
-#' Installs a predefined set of DARWIN EU®/OHDSI packages into the study project
-#' and updates their dependencies. The standard package list includes the packages
-#' omopgenerics, PhenotypeR, DrugExposureDiagnostics, CohortConstructor,
-#' IncidencePrevalence, DrugUtilisation, CohortCharacteristics, CohortSurvival,
-#' visOmopResults and DarwinShinyModules.
-#'
-#' @param path A valid path to the study project in character.
-#'
-#' @return
-#' An invisible list of the installed packages.
-installPackageBundle <- function(path) {
-
-  # Install default package bundle
-  complete_darwin <- list(
-    cran = c(
-      "omopgenerics",
-      "PhenotypeR",
-      "DrugExposureDiagnostics",
-      "CohortConstructor",
-      "IncidencePrevalence",
-      "DrugUtilisation",
-      "CohortCharacteristics",
-      "CohortSurvival",
-      "visOmopResults"
-    ),
-    github = c(
-      "darwin-eu/DarwinShinyModules"
-    )
-  )
-
-  if (!dir.exists(file.path(path, "renv"))) {
-    cli::cli_abort(
-      message = c(
-        "x" = "No renv detected in {.path {path}}.",
-        "i" = "Need to initialize the environment with {.fn renv::init} first."
-      )
-    )
-  }
-
-  # withr::with_dir(path, {
-    # Install packages with renv
-    renv::install(
-      packages = complete_darwin$cran,
-      project = path
-    )
-    renv::install(
-      packages = complete_darwin$github,
-      project = path
-    )
-
-    # Add dependencies (default type = "Imports")
-    pkg_names <- c(
-      complete_darwin$cran,
-      basename(complete_darwin$github)
-    )
-
-    if (!requireNamespace("usethis", quietly = TRUE)) {
-      cli::cli_inform(
-        "Installing required package: 'usethis'"
-      )
-      renv::install(
-        packages = "usethis",
-        project = path
-      )
-    }
-
-    withr::with_dir(path, {
-      for (pkg in pkg_names) {
-        usethis::use_package(pkg)
-      }
-    })
-
-    # Update lockfile
-    renv::snapshot(
-      project = path
-    )
-  # })
-
-  # Return invisible package list
-  invisible(pkg_names)
-
-}
-
 #' Insert default documentation files
 #'
-#' Creates default `NEWS.md`, `README.Rmd` and `LICENSE.md` (Apache License 2.0) files.
+#' Creates `NEWS.md`, `README.Rmd`, `instructions.md` and an Apache `LICENSE.md`.
 #'
 #' @param  studyNumber Character string identifying the study number, e.g. `"P1-C1-001"`.
 #' @param path A valid path to the study project in character.
@@ -197,11 +112,7 @@ insertDocs <- function(
     usethis::use_readme_rmd(open = FALSE)
     writeLines(defaultContentREADME(studyNumber), file.path(path, "README.Rmd"))
     # instructions.md
-    if (!"instructions.md" %in% existing_files) {
-      cli::cli_alert_info("There is no\"instructions.md\" file.")
-    } else {
-      writeLines(defaultContentInstructions(studyNumber), file.path(path, "instructions.md"))
-    }
+    writeLines(defaultContentInstructions(studyNumber), file.path(path, "instructions.md"))
     # LICENSE.md
     if ("LICENSE" %in% existing_files) {
       unlink(file.path(path, "LICENSE"))
@@ -215,8 +126,8 @@ insertDocs <- function(
 #' Creates the `inst` and `extras` folders and populates the `R` folder with
 #' ready files for standard study functions.
 #'
-#' @param path Character string identifying the path to the study project,
-#' default `"."`.
+#' @param studyNumber Character string identifying the study number, e.g. `"P1-C1-001"`.
+#' @param path Character string identifying the path to the study project.
 #' @param n_obj Number of study objectives, default `n_obj = 3`.
 #'
 #' @return
@@ -658,6 +569,10 @@ defaultContentREADME <- function(studyNumber) {
     "",
     "(add text from HMA-EMA Study Catalogue here)",
     "",
+    "**Study development:**",
+    "",
+    "From the new project, run `renv::init(bare = TRUE)`, `renv::install()` and `renv::snapshot()` to install the declared dependencies and create the lockfile for study partners.",
+    "",
     "**Instructions:**",
     "",
     "The instructions on how to run the study code are provided in the [instructions.md](instructions.md) file.",
@@ -671,7 +586,7 @@ defaultContentREADME <- function(studyNumber) {
     "",
     "This software is distributed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
     "",
-    "For more information about DARWIN EU<sup>®</sup> see [www.darwin-eu.org](https://www.darwin-eu.org).",
+    "For more information about DARWIN EU<sup>\u00ae</sup> see [www.darwin-eu.org](https://www.darwin-eu.org).",
     "",
     "Copyright 2026 European Medicines Agency."
   )
@@ -691,7 +606,18 @@ defaultContentInstructions <- function(studyNumber) {
     "",
     "## 1. Install Dependencies",
     "",
-    "Make sure `renv` is installed:",
+    "**Offline Windows setup.** Before opening the project, run the following in a terminal",
+    "using the path to the cellar supplied with the study.",
+    "",
+    "```sh",
+    "Rscript --vanilla \"path/to/cellar/bootstrap/INSTALL.R\"",
+    "```",
+    "",
+    "Follow the restore and library check printed by the installer. If any packages",
+    "are missing, send the list to the study team. Once the check passes, open the",
+    "project and continue with section 2.",
+    "",
+    "**Online setup.** Make sure `renv` is installed:",
     "",
     "```r",
     "install.packages(\"renv\")",
@@ -700,15 +626,14 @@ defaultContentInstructions <- function(studyNumber) {
     "Restore the project library from the lock file:",
     "",
     "```r",
-    "renv::init()",
     "renv::restore()",
     "```",
     "",
     "## 2. Install the Package",
     "",
-    "Install the package from the project source",
+    "For an offline installation, run `install.packages(\".\", repos = NULL, type = \"source\")` from the project root.",
     "",
-    "In RStudio, use `Build` -> `Install and Restart`, or install it from the project root with:",
+    "For an online installation, use `Build` -> `Install and Restart` in RStudio, or run:",
     "",
     "```r",
     "devtools::install()",
@@ -725,7 +650,6 @@ defaultContentInstructions <- function(studyNumber) {
     "Set the connection details for your environment:",
     "",
     "```r",
-    "dbms <- Sys.getenv(\"dbms\")",
     "server <- Sys.getenv(\"host\")",
     "user <- Sys.getenv(\"user\")",
     "password <- Sys.getenv(\"password\")",
@@ -745,19 +669,21 @@ defaultContentInstructions <- function(studyNumber) {
     "Create the database connection and CDM reference:",
     "",
     "```r",
+    "db_name <- \"...\"",
+    "",
     "conn <- DBI::dbConnect(",
-      "dbms = dbms,",
-      "server = server,",
-      "user = user,",
-      "password = password,",
-      "port = port",
+    "   drv = RPostgres::Postgres(), # or the driver for another DBMS",
+    "   host = server,",
+    "   user = user,",
+    "   password = password,",
+    "   port = port",
     ")",
     "",
     "cdm <- CDMConnector::cdmFromCon(",
-      "con = conn,",
-      "cdmSchema = cdmDatabaseSchema,",
-      "writeSchema = cohortDatabaseSchema,",
-      "cdmName = dbname",
+    "   con = conn,",
+    "   cdmSchema = cdmDatabaseSchema,",
+    "   writeSchema = cohortDatabaseSchema,",
+    "   cdmName = db_name",
     ")",
     "```",
     "",
@@ -773,7 +699,7 @@ defaultContentInstructions <- function(studyNumber) {
     "",
     "## 5. Review the Results",
     "",
-    "# If the study was successful, use the code below to review the results.",
+    "If the study was successful, use the code below to review the results.",
     "",
     "```",
     "...",
@@ -804,18 +730,19 @@ defaultContentCodeToRun <- function(studyNumber) {
     "# SECTION 1: Install dependencies",
     "# ******************************************************",
     "",
-    "# Install renv if needed",
-    "install.packages(\"renv\")",
+    "# Offline Windows users: complete the cellar setup in instructions.md first.",
+    "# Then start at section 2 and run the remaining sections individually.",
     "",
-    "# Build or restore the project library from the lock file",
-    "renv::init()",
+    "# With renv installed, restore the project library from the supplied lockfile",
     "renv::restore()",
     "",
     "# *******************************************************",
     "# SECTION 2: Install and load the package",
     "# *******************************************************",
     "",
-    "# In RStudio, use Build -> Install and Restart",
+    "# Offline: from the project root run install.packages(\".\", repos = NULL, type = \"source\").",
+    "# Then continue at the library() call below.",
+    "# Online: in RStudio, use Build -> Install and Restart",
     "# Or install from the project root with:",
     "devtools::install()",
     "",
@@ -837,18 +764,17 @@ defaultContentCodeToRun <- function(studyNumber) {
     "# \"NCR\", \"CPRD AURUM\", \"CPRD Aurum Linked\", \"CPRD GOLD\", \"UKBB\", \"IQVIA US - AmbEMR\",",
     "# \"IQVIA US - PMTX+\"",
     "",
-    "dbname <- \"\"",
+    "db_name <- \"\"",
     "",
     "# Database connection details",
     "# In this study we also use the DBI package to connect to the database",
     "# set up the dbConnect details below",
     "# https://darwin-eu.github.io/CDMConnector/articles/DBI_connection_examples.html",
     "# for more details.",
-    "# you may need to install another package for this",
-    "# e.g. for postgres",
+    "# You may need to install another package for this, e.g. for Postgres:",
     "# db <- dbConnect(",
-    "#   RPostgres::Postgres(),",
-    "#   dbname = server_dbi,",
+    "#   drv = RPostgres::Postgres(),",
+    "#   dbname = db_name,",
     "#   port = port,",
     "#   host = host,",
     "#   user = user,",
@@ -873,12 +799,12 @@ defaultContentCodeToRun <- function(studyNumber) {
     "",
     "# Create cdm object ----",
     "cdm <- CDMConnector::cdmFromCon(",
-      "con = db,",
-      "cdmSchema = cdm_schema,",
-      "writeSchema = write_schema,",
-      "writePrefix = write_prefix,",
-      "cdmName = db_name,",
-      "achillesSchema = achilles_schema",
+    "   con = db,",
+    "   cdmSchema = cdm_schema,",
+    "   writeSchema = write_schema,",
+    "   writePrefix = write_prefix,",
+    "   cdmName = db_name,",
+    "   achillesSchema = achilles_schema",
     ")",
     "",
     "# *******************************************************",

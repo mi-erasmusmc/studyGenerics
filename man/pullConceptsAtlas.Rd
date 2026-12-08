@@ -17,16 +17,17 @@ pullConceptsAtlas(
 \arguments{
 \item{conceptSetList}{A numeric vector of ATLAS concept set IDs to download.}
 
-\item{conceptSetType}{A character string used to group the downloaded concept
-set JSON files under \verb{outputDir/}.}
+\item{conceptSetType}{Relative path of the category folder within \code{outputDir}.
+Nested categories are supported. Parent directory components (\code{..}) are rejected.}
 
 \item{outputDir}{Character string identifying the directory in which the
 \verb{<conceptSetType>} folder will be created.}
 
 \item{baseUrl}{A character string with the base URL of the ATLAS WebAPI.}
 
-\item{deletePrevious}{A logical value indicating whether to delete existing files in
-the target \verb{<conceptSetType>} folder before downloading the new concept sets.}
+\item{deletePrevious}{If \code{TRUE}, delete and recreate the category folder
+before the first download. If \code{FALSE}, write into the category folder and
+preserve existing files with other names.}
 
 \item{patternToRemove}{A vector of regular expressions containing the pattern(s)
 to be removed from the ATLAS concept set names before creating the output JSON files.}

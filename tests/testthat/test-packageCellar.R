@@ -42,9 +42,23 @@ test_that("packageCellar saves single cran and github package to cellar", {
     list.files(
       cellar_path
     ) |> 
-      stringr::str_detect("DarwinShinyModules_260ebe58bc7d5e13fcdc8bc4254749abc85f0320.tar.gz") |> 
-      any() |> 
+      stringr::str_detect("DarwinShinyModules_260ebe58bc7d5e13fcdc8bc4254749abc85f0320.tar.gz") |>
+      any() |>
       expect_true()
+    # Windows binaries, adjusted lockfile, manifest and bootstrap
+    list.files(cellar_path, pattern = "\\.zip$") |>
+      length() |>
+      expect_gt(0)
+    expect_true(file.exists(file.path(cellar_path, "cellar.lock")))
+    manifest <- jsonlite::read_json(file.path(cellar_path, "cellar.json"))
+    expect_equal(manifest$targetOS, "windows")
+    expect_true(file.exists(file.path(cellar_path, "bootstrap", "INSTALL.R")))
+    list.files(
+      file.path(cellar_path, "bootstrap", "src", "contrib"),
+      pattern = "^studyGenerics_.*\\.tar\\.gz$"
+    ) |>
+      length() |>
+      expect_equal(1)
     # EXIT ------------
   })
   unlink(
@@ -141,7 +155,8 @@ test_that("packageList git repostitories", {
         DarwinShinyModules = list(
           Version = "0.7.1",
           RemoteRepo = "DarwinShinyModules", 
-          RemoteUsername = "darwin-eu", RemoteHost = "api.github.com", 
+          RemoteUsername = "darwin-eu", RemoteHost = "api.github.com",
+          RemoteSha = "260ebe58bc7d5e13fcdc8bc4254749abc85f0320",
           Hash = "89f480bbf075d972b4d92a5db35265f0", Requirements = c("DT", 
           "R", "R6", "checkmate", "dplyr", "flextable", "ggplot2", 
           "gt", "mirai", "plotly", "promises", "purrr", "qs2", "reactable", 
@@ -166,7 +181,8 @@ test_that("extractGithubList", {
         DarwinShinyModules = list(
           Version = "0.7.1",
           RemoteRepo = "DarwinShinyModules", 
-          RemoteUsername = "darwin-eu", RemoteHost = "api.github.com", 
+          RemoteUsername = "darwin-eu", RemoteHost = "api.github.com",
+          RemoteSha = "260ebe58bc7d5e13fcdc8bc4254749abc85f0320",
           Hash = "89f480bbf075d972b4d92a5db35265f0", Requirements = c("DT", 
           "R", "R6", "checkmate", "dplyr", "flextable", "ggplot2", 
           "gt", "mirai", "plotly", "promises", "purrr", "qs2", "reactable", 
@@ -211,54 +227,45 @@ test_that("downloadGithub package to cellar", {
   )
 })
 
-test_that("installCellar", {
+test_that("installCellar restores the locked version from the supplied cellar", {
   skip_on_cran()
-  # PREP ----------
-  testLockfile <- testthat::test_path(
-    "data",
-    "renv.lock"
-  )
-  unlink(
-    renv::paths$root("cellar"),
-    recursive = TRUE
-  )
-  testProject <- withr::local_tempdir()
-  renv::init(
-    project = testProject,
-    load = FALSE
-  ) 
-  file.copy(
-    from = testLockfile,
-    to = testProject,
-    overwrite = TRUE
-  )
-  # EXECUTION -------
-  usethis::with_project(testProject, {
-    cellar_path <- file.path(testProject, "cellar")
-    library_path <- file.path(testProject, "library")
-    packageCellar(path = cellar_path)
-     # TEST ------------
-    expect_no_error({
-      installCellar(path = cellar_path, library = library_path)
-    })
-    testProject <- usethis::proj_path()
-    testLibrary <- library_path
-    lockfileData <- renv::lockfile_read(
-      file.path(testProject, "renv.lock")
-    )
-    expectedPackages <- names(lockfileData$Packages)
-    installedPackages <- rownames(
-      utils::installed.packages(
-        lib.loc = testLibrary
-      )
-    )
-    expect_true(
-      any(expectedPackages %in% installedPackages)
-    )
-  })
-  # EXIT ------------
-  unlink(
-    testProject,
-    recursive = TRUE
-  )
+  project <- withr::local_tempdir()
+  cellar <- withr::local_tempdir()
+  library <- file.path(project, "library")
+  source <- withr::local_tempdir()
+  package <- file.path(source, "cellarfixture")
+  dir.create(package)
+  writeLines(c(
+    "Package: cellarfixture",
+    "Version: 1.2.3",
+    "Title: Offline Restore Fixture",
+    "Description: A local package for testing offline restore.",
+    "Author: Test Author",
+    "Maintainer: Test Author <test@example.org>",
+    "License: CC0"
+  ), file.path(package, "DESCRIPTION"))
+  file.create(file.path(package, "NAMESPACE"))
+  withr::with_dir(source, utils::tar(
+    file.path(cellar, "cellarfixture_1.2.3.tar.gz"),
+    "cellarfixture", compression = "gzip", tar = "internal"
+  ))
+
+  repo <- "http://127.0.0.1:1"
+  withr::local_envvar(c(
+    RENV_CONFIG_REPOS_OVERRIDE = repo,
+    RENV_PATHS_CELLAR = withr::local_tempdir()
+  ))
+  jsonlite::write_json(list(
+    R = list(Version = as.character(getRversion()), Repositories = list(list(Name = "CRAN", URL = repo))),
+    Packages = list(cellarfixture = list(
+      Package = "cellarfixture", Version = "1.2.3", Source = "Repository", Repository = "CRAN"
+    ))
+  ), file.path(project, "renv.lock"), auto_unbox = TRUE)
+
+  before <- Sys.getenv(c("RENV_PATHS_CELLAR", "RENV_PATHS_LIBRARY"))
+  installCellar(path = cellar, project = project, library = library)
+
+  expect_equal(as.character(utils::packageVersion("cellarfixture", lib.loc = library)), "1.2.3")
+  expect_identical(Sys.getenv(names(before)), before)
+  expect_true(renv::settings$use.cache(project = project))
 })

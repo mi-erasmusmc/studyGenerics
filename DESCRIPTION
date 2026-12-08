@@ -2,7 +2,7 @@ Package: studyGenerics
 Type: Package
 Title: A Centralised Repository of Tested and Frequently Used Methods for
     Observational Medical Outcomes Partnership Common Data Model Studies
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: c(
     person(
       "Cesar", "Barboza",
@@ -56,22 +56,31 @@ Imports:
     usethis,
     dplyr,
     jsonlite,
+    rlang,
+    tools,
+    utils,
     withr
 Config/roxygen2/version: 8.1.0
 Suggests:
+    CDMConnector,
+    CodelistGenerator,
+    CohortCharacteristics,
+    DBI,
     desc,
+    duckdb,
     gert,
     gh,
     httr (>= 1.3.1),
     jsonvalidate,
     knitr,
     lubridate,
-    omopgenerics,
+    omopgenerics (>= 1.4.1),
+    PatientProfiles,
     purrr,
     rmarkdown,
     RJSONIO,
-    rlang,
-    testthat (>= 3.2.0)
+    testthat (>= 3.2.0),
+    visOmopResults
 Config/testthat/edition: 3
 URL: https://mi-erasmusmc.github.io/studyGenerics/, https://github.com/mi-erasmusmc/studyGenerics
 VignetteBuilder: knitr

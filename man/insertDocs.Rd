@@ -15,5 +15,5 @@ insertDocs(studyNumber, path)
 No return value.
 }
 \description{
-Creates default \code{NEWS.md}, \code{README.Rmd} and \code{LICENSE.md} (Apache License 2.0) files.
+Creates \code{NEWS.md}, \code{README.Rmd}, \code{instructions.md} and an Apache \code{LICENSE.md}.
 }

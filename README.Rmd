@@ -70,10 +70,15 @@ studyPackage/
 ├── man/
 ├── tests/
 │   └── testthat/test-*.R
+├── instructions.md
 ├── LICENSE.md
 ├── NEWS.md
 └── README.Rmd
 ```
+
+From the new project, run `renv::init(bare = TRUE)`, `renv::install()` and
+`renv::snapshot()` to install the declared dependencies and create the lockfile
+for study partners.
 
 ### Download concept sets from ATLAS
 
@@ -132,21 +137,45 @@ studyGenerics::updateColumnValues(
 )
 ```
 
-### Prepare dependencies for offline installation
+### Install a study on an offline Windows machine
 
-Save packages from `renv.lock` to `renv/cellar`, then use that cellar to restore
-the environment on a machine without internet access.
+**1. Build the cellar on a machine with internet access.** Open R in the study
+project that contains `renv.lock` with `studyGenerics` and `jsonvalidate` installed.
+Set `targetR` to the Windows machine’s R
+major and minor version. This example uses R 4.4.
 
-``` r
-# Save packages in an explicit cellar directory
-studyGenerics::packageCellar(path = file.path(tempdir(), "cellar"))
-
-# Restore packages into an explicit library directory
-studyGenerics::installCellar(
-  path = file.path(tempdir(), "cellar"),
-  library = file.path(tempdir(), "library")
-)
+```r
+studyGenerics::packageCellar(path = "../cellar", targetR = "4.4")
 ```
+
+Check `cellar.lock` for the versions saved, including any pinned GitHub packages.
+Copy the study project and the whole `cellar` folder to Windows. Include Rtools
+and its build dependencies if a source package needs compilation. For a study
+using JDBC, also provide Java and the database driver JAR before going offline.
+
+**2. Install the tools on Windows.** The example assumes you copied the folders
+to `C:/offline/study` and `C:/offline/cellar`. Before opening the study, run
+these commands in a terminal.
+
+```sh
+Rscript --vanilla "C:/offline/cellar/bootstrap/INSTALL.R"
+R --vanilla
+```
+
+**3. Restore and check the study library.** Run the following in the new R session.
+
+```r
+.libPaths(c("C:/offline/studyGenerics-library", .libPaths()))
+studyGenerics::installCellar(path = "C:/offline/cellar", project = "C:/offline/study")
+```
+
+Wait for the message confirming the number of verified packages. If installation
+fails, send the error to the study team. After verification, close R and open
+the study project. From the project root, run
+`install.packages(".", repos = NULL, type = "source")` to install the study
+package. Continue with the study configuration. Skip the online setup commands
+in `instructions.md` and `extras/CodeToRun.R`. Renv may report that the project
+is out of sync when the Windows binaries differ from the original lockfile.
 
 ### Version control workflow
 

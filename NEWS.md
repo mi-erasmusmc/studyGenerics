@@ -1,3 +1,32 @@
+# studyGenerics (development version)
+
+* Cellar downloads preserve Windows binary archives already in the destination directory.
+* The cellar bootstrap can use a matching source checkout supplied through `STUDYGENERICS_SOURCE`.
+
+* `packageCellar()` builds a Windows cellar with a standalone offline bootstrap (#183).
+* Binary downloads use the selected mirror even in a vanilla R session.
+* A complete cellar preserves pinned GitHub dependencies and includes renv.
+* `installCellar()` restores and verifies locked versions and GitHub commits in the project library.
+
+* `codelistByConcept()` creates a codelist entry for each included concept and applies exclusions across the set.
+* `insertStructure()` now warns and creates the package when the study name lacks a DARWIN study number (#188).
+* `asCohortCharacteristicsResult()` converts PatientProfiles summaries for cohort characteristics tables (#189).
+* `adjustInGefCohort()` moves matching InGef outpatient cohort entries to the first day of their calendar quarter (#185).
+
+# studyGenerics 0.3.0
+
+* The `insertStructure()` example documents and checks the temporary study package.
+* The offline cellar installation test now runs only outside CRAN checks.
+* `insertStructure()` declares study dependencies for the developer to install.
+* New studies include PostgreSQL instructions using `host = server`.
+* `installCellar()` restores packages from the supplied cellar.
+* The offline restore test checks the locked version in the requested library.
+
+* `installCellar()` requires `project` and keeps renv settings local.
+* Fixed GitHub installs in renv projects.
+* `pullConceptsAtlas()` refreshes only the selected category folder.
+* Updated study templates, PostgreSQL examples and `insertStudyFiles()` help.
+
 # studyGenerics 0.2.0
 
 * `insertStructure()` update. It accepts the location and study number as an argument to fillout documentation.

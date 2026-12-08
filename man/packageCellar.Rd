@@ -2,9 +2,16 @@
 % Please edit documentation in R/packageCellar.R
 \name{packageCellar}
 \alias{packageCellar}
-\title{\code{packageCellar()} saves files from a renv.lock file into the 'cellar' folder in \code{renv}}
+\title{\code{packageCellar()} saves files from a renv.lock file into a cellar folder}
 \usage{
-packageCellar(path, project, lockfile, type = "complete")
+packageCellar(
+  path,
+  project,
+  lockfile,
+  type = "complete",
+  targetR = NULL,
+  repos = "https://cloud.r-project.org"
+)
 }
 \arguments{
 \item{path}{Character string giving the cellar path. This must be supplied explicitly.}
@@ -14,17 +21,44 @@ packageCellar(path, project, lockfile, type = "complete")
 \item{lockfile}{Character string giving the lockfile path. If omitted, defaults to \code{renv.lock} at the project base level provided by \code{usethis::proj_get()}.}
 
 \item{type}{Character string specifying whether to download all packages (\code{"complete"}) or only packages from GitHub (\code{"github"}).}
+
+\item{targetR}{R version (\code{"major.minor"}, e.g. \code{"4.4"}) of the Windows machine the cellar is for. If omitted, defaults to the current R version.}
+
+\item{repos}{Character string giving the CRAN mirror to download from.}
 }
 \value{
 Invisible
 }
 \description{
-\code{packageCellar()} saves files from a renv.lock file into the 'cellar' folder in \code{renv}
+Saves the packages of a lockfile into a cellar that can be copied to a
+Windows machine without internet access and restored there with
+\code{\link[=installCellar]{installCellar()}}. The cellar can be created on any operating system.
+}
+\details{
+CRAN packages are saved as Windows binaries, taken from the index built for
+\code{targetR} (e.g. \code{bin/windows/contrib/4.4}), so no build tools are needed on
+the target machine. Those versions can differ from \code{renv.lock}, so the
+versions actually saved are written to \code{cellar.lock}, which
+\code{\link[=installCellar]{installCellar()}} restores from. Packages without a Windows binary for
+\code{targetR} are saved as the exact lockfile version in source form (compiled
+code then needs Rtools on the target). GitHub packages are saved as source at
+the commit recorded in the lockfile.
+
+The cellar also gets a \verb{bootstrap/} folder with studyGenerics and its
+dependencies, and an \code{INSTALL.R} script that installs them with base R only,
+so studyGenerics is available offline to run \code{\link[=installCellar]{installCellar()}}. A
+\code{cellar.json} file records the target.
 }
 \examples{
 
 \dontrun{
-# It will download the tar files for every package in the renv.lock
+# Every package in renv.lock, for Windows with the current R version
 packageCellar(path = file.path(tempdir(), "cellar"))
+
+# For a Windows machine running R 4.4
+packageCellar(
+  path = file.path(tempdir(), "cellar"),
+  targetR = "4.4"
+)
 }
 }
