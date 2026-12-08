@@ -1,6 +1,10 @@
 # Changelog
 
-## studyGenerics (development version)
+## studyGenerics 0.3.1
+
+- Cellar creation and verification now read metadata only for the
+  packages they need
+  ([\#164](https://github.com/mi-erasmusmc/studyGenerics/issues/164)).
 
 - Cellar downloads preserve Windows binary archives already in the
   destination directory.
