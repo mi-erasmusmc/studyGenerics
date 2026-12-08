@@ -1,11 +1,14 @@
-# `installCellar()` install files already saved in a cellar
+# `installCellar()` installs files already saved in a cellar
 
-`installCellar()` install files already saved in a cellar
+Restores the packages saved by
+[`packageCellar()`](https://mi-erasmusmc.github.io/studyGenerics/reference/packageCellar.md)
+without internet access. On a machine without studyGenerics, first run
+`bootstrap/INSTALL.R` from the cellar to install it.
 
 ## Usage
 
 ``` r
-installCellar(path, project, library, lockfile)
+installCellar(path, project, library = renv::paths$library(project = project), lockfile)
 ```
 
 ## Arguments
@@ -17,19 +20,19 @@ installCellar(path, project, library, lockfile)
 
 - project:
 
-  Character string giving the project path. If omitted, defaults to
-  [`usethis::proj_get()`](https://usethis.r-lib.org/reference/proj_utils.html).
+  Character string giving the project path. This must be supplied
+  explicitly.
 
 - library:
 
-  Character string giving the library path. This must be supplied
-  explicitly.
+  Destination library. Defaults to the project's renv library.
 
 - lockfile:
 
   Character string giving the lockfile path. If omitted, defaults to
-  `renv.lock` at the project base level provided by
-  [`usethis::proj_get()`](https://usethis.r-lib.org/reference/proj_utils.html).
+  `cellar.lock` in the cellar when present (the versions saved by
+  [`packageCellar()`](https://mi-erasmusmc.github.io/studyGenerics/reference/packageCellar.md)),
+  otherwise `renv.lock` at the base level of `project`.
 
 ## Value
 
@@ -40,10 +43,10 @@ Invisible
 ``` r
 
 if (FALSE) { # \dontrun{
-# It will install all packages in the cellar
+project <- file.path(tempdir(), "project")
 installCellar(
   path = file.path(tempdir(), "cellar"),
-  library = file.path(tempdir(), "library")
+  project = project
 )
 } # }
 ```

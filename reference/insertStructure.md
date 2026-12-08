@@ -1,8 +1,10 @@
 # Set up study structure
 
 Creates the standard structure required for a new OMOP study package. It
-includes standard folders, R scripts, test and documentation files and
-it installs a default list of DARWIN EU®/OHDSI packages.
+creates folders, R scripts, tests and documentation and declares the
+standard DARWIN EU®/OHDSI dependencies in the study package DESCRIPTION.
+The study developer can then install the dependencies and create a
+lockfile.
 
 ## Usage
 
@@ -15,7 +17,8 @@ insertStructure(studyName, path, n_obj = 3)
 - studyName:
 
   Character string identifying the study, for example `"P1-C1-001"`.
-  Hyphens and spaces are removed to create the package name.
+  Hyphens, spaces and slashes are removed to create the package name.
+  Names without a DARWIN study number are accepted with a warning.
 
 - path:
 
@@ -44,9 +47,9 @@ studyGenerics::insertStructure(
 )
 
 # - Initialize NAMESPACE
-devtools::document()
+devtools::document(pkg = study_path)
 
 # - Check package is valid
-devtools::check()
+devtools::check(pkg = study_path)
 } # }
 ```

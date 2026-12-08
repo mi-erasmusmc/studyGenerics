@@ -1,5 +1,76 @@
 # Changelog
 
+## studyGenerics (development version)
+
+- Cellar downloads preserve Windows binary archives already in the
+  destination directory.
+
+- The cellar bootstrap can use a matching source checkout supplied
+  through `STUDYGENERICS_SOURCE`.
+
+- [`packageCellar()`](https://mi-erasmusmc.github.io/studyGenerics/reference/packageCellar.md)
+  builds a Windows cellar with a standalone offline bootstrap
+  ([\#183](https://github.com/mi-erasmusmc/studyGenerics/issues/183)).
+
+- Binary downloads use the selected mirror even in a vanilla R session.
+
+- A complete cellar preserves pinned GitHub dependencies and includes
+  renv.
+
+- [`installCellar()`](https://mi-erasmusmc.github.io/studyGenerics/reference/installCellar.md)
+  restores and verifies locked versions and GitHub commits in the
+  project library.
+
+- [`codelistByConcept()`](https://mi-erasmusmc.github.io/studyGenerics/reference/codelistByConcept.md)
+  creates a codelist entry for each included concept and applies
+  exclusions across the set.
+
+- [`insertStructure()`](https://mi-erasmusmc.github.io/studyGenerics/reference/insertStructure.md)
+  now warns and creates the package when the study name lacks a DARWIN
+  study number
+  ([\#188](https://github.com/mi-erasmusmc/studyGenerics/issues/188)).
+
+- [`asCohortCharacteristicsResult()`](https://mi-erasmusmc.github.io/studyGenerics/reference/asCohortCharacteristicsResult.md)
+  converts PatientProfiles summaries for cohort characteristics tables
+  ([\#189](https://github.com/mi-erasmusmc/studyGenerics/issues/189)).
+
+- [`adjustInGefCohort()`](https://mi-erasmusmc.github.io/studyGenerics/reference/adjustInGefCohort.md)
+  moves matching InGef outpatient cohort entries to the first day of
+  their calendar quarter
+  ([\#185](https://github.com/mi-erasmusmc/studyGenerics/issues/185)).
+
+## studyGenerics 0.3.0
+
+- The
+  [`insertStructure()`](https://mi-erasmusmc.github.io/studyGenerics/reference/insertStructure.md)
+  example documents and checks the temporary study package.
+
+- The offline cellar installation test now runs only outside CRAN
+  checks.
+
+- [`insertStructure()`](https://mi-erasmusmc.github.io/studyGenerics/reference/insertStructure.md)
+  declares study dependencies for the developer to install.
+
+- New studies include PostgreSQL instructions using `host = server`.
+
+- [`installCellar()`](https://mi-erasmusmc.github.io/studyGenerics/reference/installCellar.md)
+  restores packages from the supplied cellar.
+
+- The offline restore test checks the locked version in the requested
+  library.
+
+- [`installCellar()`](https://mi-erasmusmc.github.io/studyGenerics/reference/installCellar.md)
+  requires `project` and keeps renv settings local.
+
+- Fixed GitHub installs in renv projects.
+
+- [`pullConceptsAtlas()`](https://mi-erasmusmc.github.io/studyGenerics/reference/pullConceptsAtlas.md)
+  refreshes only the selected category folder.
+
+- Updated study templates, PostgreSQL examples and
+  [`insertStudyFiles()`](https://mi-erasmusmc.github.io/studyGenerics/reference/insertStudyFiles.md)
+  help.
+
 ## studyGenerics 0.2.0
 
 - [`insertStructure()`](https://mi-erasmusmc.github.io/studyGenerics/reference/insertStructure.md)

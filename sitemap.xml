@@ -1,6 +1,5 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/404.html</loc></url>
-<url><loc>https://mi-erasmusmc.github.io/studyGenerics/AGENTS.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/LICENSE.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/articles/index.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/articles/macos_solves.html</loc></url>
@@ -8,8 +7,11 @@
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/authors.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/index.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/news/index.html</loc></url>
+<url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/adjustInGefCohort.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/arrangeCdmNames.html</loc></url>
+<url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/asCohortCharacteristicsResult.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/assertCdmNames.html</loc></url>
+<url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/codelistByConcept.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/createCohortsFun.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/createResultsDir.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/defaultContentCodeToRun.html</loc></url>
@@ -22,7 +24,6 @@
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/insertStudyFiles.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/insertTests.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/installCellar.html</loc></url>
-<url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/installPackageBundle.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/issueOpen.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/packageCellar.html</loc></url>
 <url><loc>https://mi-erasmusmc.github.io/studyGenerics/reference/pullConceptsAtlas.html</loc></url>

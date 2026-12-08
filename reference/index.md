@@ -2,6 +2,9 @@
 
 ## All functions
 
+- [`adjustInGefCohort()`](https://mi-erasmusmc.github.io/studyGenerics/reference/adjustInGefCohort.md)
+  : Adjust InGef outpatient cohort start dates
+
 - [`arrangeCdmNames()`](https://mi-erasmusmc.github.io/studyGenerics/reference/arrangeCdmNames.md)
   :
 
@@ -9,12 +12,19 @@
   verifies whether data partners' acronyms are valid and returns a
   vector ordered alphabetically by country.
 
+- [`asCohortCharacteristicsResult()`](https://mi-erasmusmc.github.io/studyGenerics/reference/asCohortCharacteristicsResult.md)
+  : Convert a PatientProfiles summary for use in cohort characteristics
+  tables
+
 - [`assertCdmNames()`](https://mi-erasmusmc.github.io/studyGenerics/reference/assertCdmNames.md)
   :
 
   [`assertCdmNames()`](https://mi-erasmusmc.github.io/studyGenerics/reference/assertCdmNames.md)
   verifies whether data partner names are valid and displays an error if
   they are not.
+
+- [`codelistByConcept()`](https://mi-erasmusmc.github.io/studyGenerics/reference/codelistByConcept.md)
+  : Create one codelist entry per included concept
 
 - [`createCohortsFun()`](https://mi-erasmusmc.github.io/studyGenerics/reference/createCohortsFun.md)
   :
@@ -61,10 +71,7 @@
   :
 
   [`installCellar()`](https://mi-erasmusmc.github.io/studyGenerics/reference/installCellar.md)
-  install files already saved in a cellar
-
-- [`installPackageBundle()`](https://mi-erasmusmc.github.io/studyGenerics/reference/installPackageBundle.md)
-  : Install default package bundle
+  installs files already saved in a cellar
 
 - [`issueOpen()`](https://mi-erasmusmc.github.io/studyGenerics/reference/issueOpen.md)
   :
@@ -77,7 +84,7 @@
   :
 
   [`packageCellar()`](https://mi-erasmusmc.github.io/studyGenerics/reference/packageCellar.md)
-  saves files from a renv.lock file into the 'cellar' folder in `renv`
+  saves files from a renv.lock file into a cellar folder
 
 - [`pullConceptsAtlas()`](https://mi-erasmusmc.github.io/studyGenerics/reference/pullConceptsAtlas.md)
   : Download concept sets from ATLAS and save them in the package.

@@ -26,8 +26,9 @@ pullConceptsAtlas(
 
 - conceptSetType:
 
-  A character string used to group the downloaded concept set JSON files
-  under `outputDir/`.
+  Relative path of the category folder within `outputDir`. Nested
+  categories are supported. Parent directory components (`..`) are
+  rejected.
 
 - outputDir:
 
@@ -40,9 +41,9 @@ pullConceptsAtlas(
 
 - deletePrevious:
 
-  A logical value indicating whether to delete existing files in the
-  target `<conceptSetType>` folder before downloading the new concept
-  sets.
+  If `TRUE`, delete and recreate the category folder before the first
+  download. If `FALSE`, write into the category folder and preserve
+  existing files with other names.
 
 - patternToRemove:
 
