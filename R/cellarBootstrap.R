@@ -25,12 +25,7 @@ bootstrapCellar <- function(path, targetOS, targetR, repos) {
   dir.create(packageDir, recursive = TRUE, showWarnings = FALSE)
   downloadIndexed(dependencies, db, packageDir, targetOS)
   tools::write_PACKAGES(sourceDir, type = "source")
-  # These binaries come from the target repository and already have index records.
-  index <- db[dependencies, setdiff(colnames(db), c("Repository", "Path")), drop = FALSE]
-  write.dcf(index, file.path(packageDir, "PACKAGES"))
-  compressed <- gzfile(file.path(packageDir, "PACKAGES.gz"), "wt")
-  tryCatch(write.dcf(index, compressed), finally = close(compressed))
-  saveRDS(index, file.path(packageDir, "PACKAGES.rds"), compress = "xz")
+  tools::write_PACKAGES(packageDir, type = targetFileType(targetOS))
   writeBootstrapScript(bootstrapDir, targetOS, targetR, dependencies)
   cli::cli_alert_success(
     "Bootstrap for studyGenerics {description$Version} ({length(dependencies)} dependencies) saved in {.path {bootstrapDir}}."

@@ -9,6 +9,8 @@ test_that("binary downloads use the selected mirror with no session mirror", {
               File = NA_character_, Repository = url)
   downloadIndexed("cellarfixture", db, cellar, "windows")
   expect_identical(readLines(file.path(cellar, archive)), "local mirror fixture")
+  downloadIndexed("cellarfixture", db, mirror, "windows")
+  expect_identical(readLines(file.path(mirror, archive)), "local mirror fixture")
 })
 
 test_that("a CRAN dependency cannot replace a GitHub record and renv is bundled", {
