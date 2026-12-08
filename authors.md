@@ -26,7 +26,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/mi-erasmusmc/studyGenerics/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/mi-erasmusmc/studyGenerics/blob/v0.3.1/DESCRIPTION)
 
 Barboza C, Di Tullio C, Alamshahi A (2026). *studyGenerics: A
 Centralised Repository of Tested and Frequently Used Methods for

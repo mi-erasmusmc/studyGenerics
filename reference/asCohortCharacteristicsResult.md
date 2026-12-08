@@ -40,8 +40,8 @@ dplyr::tibble(subject_id = 1:3, cohort_name = c("A", "A", "B"), age = c(50, 60, 
   asCohortCharacteristicsResult()
 #> ℹ The following estimates will be calculated:
 #> • age: mean
-#> → Start summary of data, at 2026-12-08 01:07:06.345102
-#> ✔ Summary finished, at 2026-12-08 01:07:06.445647
+#> → Start summary of data, at 2026-12-08 01:09:38.443108
+#> ✔ Summary finished, at 2026-12-08 01:09:38.53989
 #> # A tibble: 6 × 13
 #>   result_id cdm_name group_name  group_level strata_name strata_level
 #>       <int> <chr>    <chr>       <chr>       <chr>       <chr>       
