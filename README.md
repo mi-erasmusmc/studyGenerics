@@ -129,6 +129,10 @@ studyGenerics::updateColumnValues(
 
 ### Install a study on an offline Windows machine
 
+For the full walkthrough, see [Installing and Running a Study on an
+Air-Gapped
+Machine](https://mi-erasmusmc.github.io/studyGenerics/articles/air_gapped_study.html).
+
 **1. Build the cellar on a machine with internet access.** Open R in the study
 project that contains `renv.lock` with `studyGenerics` and `jsonvalidate` installed.
 Set `targetR` to the Windows machine’s R
