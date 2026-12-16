@@ -111,10 +111,14 @@ test_that("the air-gapped article installs and runs a study in a fresh library",
                'stopifnot(startsWith(normalizePath(.libPaths()[1]), normalizePath("../libraries")))',
                unlist(lapply(install, deparse)),
                "stopifnot(TrialStudy::runStudy() == 99L)"), "study/run.R")
-  expect_equal(system2("Rscript", c("--vanilla", "cellar/bootstrap/INSTALL.R")), 0L)
-  expect_equal(system2("Rscript", c("--vanilla", "restore.R")), 0L)
+  rscript <- file.path(
+    R.home("bin"),
+    if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript"
+  )
+  expect_equal(system2(rscript, c("--vanilla", "cellar/bootstrap/INSTALL.R")), 0L)
+  expect_equal(system2(rscript, c("--vanilla", "restore.R")), 0L)
   withr::local_dir("study")
-  expect_equal(system2("Rscript", c("--vanilla", "run.R")), 0L)
+  expect_equal(system2(rscript, c("--vanilla", "run.R")), 0L)
 })
 
 test_that("the study execution article produces a usable archive", {
