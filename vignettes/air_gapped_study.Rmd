@@ -24,7 +24,7 @@ system. If you already have the study and its cellar, start at step 2.
 Start R outside the study project. Install the latest version of
 `studyGenerics` from GitHub and the tools needed to validate the lockfile.
 
-```{r}
+```{r install-tools}
 install.packages(c("remotes", "renv", "jsonvalidate"))
 remotes::install_github("mi-erasmusmc/studyGenerics")
 ```
@@ -33,7 +33,7 @@ Set `project` to the study folder containing `renv.lock` and `path` to a new
 folder for the cellar. Match `targetR` to the R version on the **offline
 machine**. For example, use `"4.4"` for R 4.4.1.
 
-```{r}
+```{r build-cellar}
 studyGenerics::packageCellar(
   path = "C:/offline/cellar",
   project = "C:/offline/study",
@@ -45,6 +45,10 @@ Check the download summary. Windows binaries can differ from the versions in
 `renv.lock`. The file `cellar.lock` records the versions to install and keeps
 the GitHub commits pinned by the study. The installer uses its own copy of
 `studyGenerics`, separate from the study's packages.
+
+Check that the versions in `cellar.lock` meet the study's requirements
+before transferring the files. For example, if you use
+`asCohortCharacteristicsResult()`, you need `omopgenerics` 1.4.1 or later.
 
 ## 2. Transfer the study and cellar
 
@@ -96,7 +100,7 @@ R --vanilla
 
 In that R session, make the tools available and install the study dependencies.
 
-```{r}
+```{r restore-cellar}
 .libPaths(c("C:/offline/studyGenerics-library", .libPaths()))
 
 studyGenerics::installCellar(
@@ -111,10 +115,12 @@ before continuing. Once verification succeeds, close R.
 
 ## 5. Install and run the study
 
-Open the study's `.Rproj` file. From the project root, install the study
-package using the local files.
+Open the study's `.Rproj` file or start R in the study folder. Allow
+`.Rprofile` to activate the project library. From the project root, install
+the study package using the local files.
 
-```{r}
+```{r install-study}
+stopifnot(file.exists("DESCRIPTION"), file.exists("renv.lock"))
 install.packages(".", repos = NULL, type = "source")
 ```
 
