@@ -2,9 +2,14 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  air_gapped_study: air_gapped_study.html
+  atlas_to_cohorts: atlas_to_cohorts.html
+  github_workflow: github_workflow.html
   macos_solves: macos_solves.html
   new_study_package: new_study_package.html
-last_built: 2026-12-08T01:09Z
+  results_to_tables: results_to_tables.html
+  study_execution: study_execution.html
+last_built: 2026-12-16T15:03Z
 urls:
   reference: https://mi-erasmusmc.github.io/studyGenerics/reference
   article: https://mi-erasmusmc.github.io/studyGenerics/articles

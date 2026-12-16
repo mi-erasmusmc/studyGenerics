@@ -2,20 +2,24 @@
 
 Use
 [`insertStructure()`](https://mi-erasmusmc.github.io/studyGenerics/reference/insertStructure.md)
-to set up a new OMOP study package with common folders, starter scripts,
-tests, and package dependencies.
-
-## Create the study package
-
-Choose a new, empty directory and supply it explicitly. The example uses
-a temporary directory so it does not write to the current working
-directory or a home directory. The generated `DESCRIPTION` declares the
-standard study dependencies and their GitHub remote. `n_obj` sets the
-number of objective scripts to create.
+to create a study package with three objectives. Start in a fresh R
+session with `studyGenerics` installed. If needed, install the packages
+used to create the documentation and tests.
 
 ``` r
 
-study_path <- file.path(tempdir(), "P1-C1-001")
+install.packages(c("rmarkdown", "testthat"))
+```
+
+## Create the study package
+
+The example uses a temporary folder. For your own study, replace
+`study_path` with the path to a new folder. Set `n_obj` to the number of
+objectives in your study.
+
+``` r
+
+study_path <- tempfile("P1-C1-001-")
 dir.create(study_path)
 
 studyGenerics::insertStructure(
@@ -23,11 +27,15 @@ studyGenerics::insertStructure(
   path = study_path,
   n_obj = 3
 )
+list.files(file.path(study_path, "R"))
 ```
 
-The package will include:
+The package name is `P1C1001`. Look for `objective1.R`, `objective2.R`
+and `objective3.R` among the generated files.
 
     studyPackage/
+    ├── DESCRIPTION
+    ├── NAMESPACE
     ├── R/
     │   ├── createCohorts.R
     │   ├── runStudy.R
@@ -35,7 +43,7 @@ The package will include:
     │   ├── utils.R
     │   ├── globals.R
     │   ├── merge.R
-    │   └── objective1.R, ..., objective<n_obj>.R
+    │   └── objective1.R, objective2.R, objective3.R
     ├── inst/
     │   ├── cohorts/
     │   └── concept_sets/
@@ -50,15 +58,34 @@ The package will include:
     ├── NEWS.md
     └── README.Rmd
 
-## Next steps
+## Prepare the study for development
 
-Open the new project and run `renv::init(bare = TRUE)`, then
-[`renv::install()`](https://rstudio.github.io/renv/reference/install.html)
-and
-[`renv::snapshot()`](https://rstudio.github.io/renv/reference/snapshot.html).
-Commit the generated lockfile so study partners can restore the same
-package versions.
+The generated files are a starting point. Add your concept sets to
+`inst/concept_sets/` and write the analysis for each objective in `R/`.
+Update `DESCRIPTION` with the packages your study uses.
 
-Add concept sets to `inst/concept_sets/`, develop the study code in
-`R/`, then generate documentation with `devtools::document()` and check
-the package with `devtools::check()`.
+For these steps, use a permanent folder. A temporary folder is deleted
+when you close R. Open the study folder as a new project and initialise
+`renv` with internet access. If R restarts, continue in the same
+project.
+
+``` r
+
+stopifnot(file.exists("DESCRIPTION"), !file.exists("renv.lock"))
+renv::init(bare = TRUE)
+```
+
+The generated scripts use `studyGenerics`. Add it to `DESCRIPTION` so
+`renv` records it alongside the other study dependencies.
+
+``` r
+
+renv::install("mi-erasmusmc/studyGenerics")
+usethis::use_dev_package("studyGenerics", remote = "mi-erasmusmc/studyGenerics")
+renv::install()
+renv::snapshot()
+stopifnot("studyGenerics" %in% names(renv::lockfile_read("renv.lock")$Packages))
+```
+
+Commit the lockfile with the study. Run `devtools::document()` and
+`devtools::check()` once you have implemented the objectives.

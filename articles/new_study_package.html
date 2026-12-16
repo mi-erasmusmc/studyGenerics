@@ -32,8 +32,15 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/macos_solves.html">macOS solves</a></li>
-    <li><a class="dropdown-item" href="../articles/new_study_package.html">Create a Study Package</a></li>
+<li><a class="dropdown-item" href="../articles/new_study_package.html">Create a Study Package</a></li>
+    <li><a class="dropdown-item" href="../articles/atlas_to_cohorts.html">From ATLAS to Study Cohorts</a></li>
+    <li><a class="dropdown-item" href="../articles/air_gapped_study.html">Installing and Running a Study on an Air-Gapped Machine</a></li>
+    <li><a class="dropdown-item" href="../articles/study_execution.html">Managing Study Execution</a></li>
+    <li><a class="dropdown-item" href="../articles/results_to_tables.html">From Study Results to Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/github_workflow.html">A GitHub Workflow for Study Development</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Troubleshooting</h6></li>
+    <li><a class="dropdown-item" href="../articles/macos_solves.html">macOS solves</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -59,34 +66,40 @@
       <h1>Create a Study Package</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/mi-erasmusmc/studyGenerics/blob/v0.3.1/vignettes/new_study_package.Rmd" class="external-link"><code>vignettes/new_study_package.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mi-erasmusmc/studyGenerics/blob/develop/vignettes/new_study_package.Rmd" class="external-link"><code>vignettes/new_study_package.Rmd</code></a></small>
       <div class="d-none name"><code>new_study_package.Rmd</code></div>
     </div>
 
     
     
-<p>Use <code><a href="../reference/insertStructure.html">insertStructure()</a></code> to set up a new OMOP study package
-with common folders, starter scripts, tests, and package
-dependencies.</p>
+<p>Use <code><a href="../reference/insertStructure.html">insertStructure()</a></code> to create a study package with
+three objectives. Start in a fresh R session with
+<code>studyGenerics</code> installed. If needed, install the packages
+used to create the documentation and tests.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rmarkdown"</span>, <span class="st">"testthat"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="create-the-study-package">Create the study package<a class="anchor" aria-label="anchor" href="#create-the-study-package"></a>
 </h2>
-<p>Choose a new, empty directory and supply it explicitly. The example
-uses a temporary directory so it does not write to the current working
-directory or a home directory. The generated <code>DESCRIPTION</code>
-declares the standard study dependencies and their GitHub remote.
-<code>n_obj</code> sets the number of objective scripts to create.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">study_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"P1-C1-001"</span><span class="op">)</span></span>
+<p>The example uses a temporary folder. For your own study, replace
+<code>study_path</code> with the path to a new folder. Set
+<code>n_obj</code> to the number of objectives in your study.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">study_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"P1-C1-001-"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">study_path</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">studyGenerics</span><span class="fu">::</span><span class="fu"><a href="../reference/insertStructure.html">insertStructure</a></span><span class="op">(</span></span>
 <span>  studyName <span class="op">=</span> <span class="st">"P1-C1-001"</span>,</span>
 <span>  path <span class="op">=</span> <span class="va">study_path</span>,</span>
 <span>  n_obj <span class="op">=</span> <span class="fl">3</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>The package will include:</p>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">study_path</span>, <span class="st">"R"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The package name is <code>P1C1001</code>. Look for
+<code>objective1.R</code>, <code>objective2.R</code> and
+<code>objective3.R</code> among the generated files.</p>
 <pre><code>studyPackage/
+├── DESCRIPTION
+├── NAMESPACE
 ├── R/
 │   ├── createCohorts.R
 │   ├── runStudy.R
@@ -94,7 +107,7 @@ declares the standard study dependencies and their GitHub remote.
 │   ├── utils.R
 │   ├── globals.R
 │   ├── merge.R
-│   └── objective1.R, ..., objective&lt;n_obj&gt;.R
+│   └── objective1.R, objective2.R, objective3.R
 ├── inst/
 │   ├── cohorts/
 │   └── concept_sets/
@@ -110,16 +123,31 @@ declares the standard study dependencies and their GitHub remote.
 └── README.Rmd</code></pre>
 </div>
 <div class="section level2">
-<h2 id="next-steps">Next steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
+<h2 id="prepare-the-study-for-development">Prepare the study for development<a class="anchor" aria-label="anchor" href="#prepare-the-study-for-development"></a>
 </h2>
-<p>Open the new project and run <code>renv::init(bare = TRUE)</code>,
-then <code><a href="https://rstudio.github.io/renv/reference/install.html" class="external-link">renv::install()</a></code> and <code><a href="https://rstudio.github.io/renv/reference/snapshot.html" class="external-link">renv::snapshot()</a></code>.
-Commit the generated lockfile so study partners can restore the same
-package versions.</p>
-<p>Add concept sets to <code>inst/concept_sets/</code>, develop the
-study code in <code>R/</code>, then generate documentation with
-<code>devtools::document()</code> and check the package with
-<code>devtools::check()</code>.</p>
+<p>The generated files are a starting point. Add your concept sets to
+<code>inst/concept_sets/</code> and write the analysis for each
+objective in <code>R/</code>. Update <code>DESCRIPTION</code> with the
+packages your study uses.</p>
+<p>For these steps, use a permanent folder. A temporary folder is
+deleted when you close R. Open the study folder as a new project and
+initialise <code>renv</code> with internet access. If R restarts,
+continue in the same project.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="st">"DESCRIPTION"</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="st">"renv.lock"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">renv</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/renv/reference/init.html" class="external-link">init</a></span><span class="op">(</span>bare <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>The generated scripts use <code>studyGenerics</code>. Add it to
+<code>DESCRIPTION</code> so <code>renv</code> records it alongside the
+other study dependencies.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">renv</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/renv/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="st">"mi-erasmusmc/studyGenerics"</span><span class="op">)</span></span>
+<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/use_package.html" class="external-link">use_dev_package</a></span><span class="op">(</span><span class="st">"studyGenerics"</span>, remote <span class="op">=</span> <span class="st">"mi-erasmusmc/studyGenerics"</span><span class="op">)</span></span>
+<span><span class="fu">renv</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/renv/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">renv</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/renv/reference/snapshot.html" class="external-link">snapshot</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="st">"studyGenerics"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu">renv</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/renv/reference/lockfiles.html" class="external-link">lockfile_read</a></span><span class="op">(</span><span class="st">"renv.lock"</span><span class="op">)</span><span class="op">$</span><span class="va">Packages</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Commit the lockfile with the study. Run
+<code>devtools::document()</code> and <code>devtools::check()</code>
+once you have implemented the objectives.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

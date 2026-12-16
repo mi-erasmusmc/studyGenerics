@@ -18,8 +18,15 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/macos_solves.html">macOS solves</a></li>
-    <li><a class="dropdown-item" href="../articles/new_study_package.html">Create a Study Package</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/new_study_package.html">Create a Study Package</a></li>
+    <li><a class="dropdown-item" href="../articles/atlas_to_cohorts.html">From ATLAS to Study Cohorts</a></li>
+    <li><a class="dropdown-item" href="../articles/air_gapped_study.html">Installing and Running a Study on an Air-Gapped Machine</a></li>
+    <li><a class="dropdown-item" href="../articles/study_execution.html">Managing Study Execution</a></li>
+    <li><a class="dropdown-item" href="../articles/results_to_tables.html">From Study Results to Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/github_workflow.html">A GitHub Workflow for Study Development</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Troubleshooting</h6></li>
+    <li><a class="dropdown-item" href="../articles/macos_solves.html">macOS solves</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -34,7 +41,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Convert a PatientProfiles summary for use in cohort characteristics tables</h1>
-      <small class="dont-index">Source: <a href="https://github.com/mi-erasmusmc/studyGenerics/blob/v0.3.1/R/asCohortCharacteristicsResult.R" class="external-link"><code>R/asCohortCharacteristicsResult.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mi-erasmusmc/studyGenerics/blob/develop/R/asCohortCharacteristicsResult.R" class="external-link"><code>R/asCohortCharacteristicsResult.R</code></a></small>
       <div class="d-none name"><code>asCohortCharacteristicsResult.Rd</code></div>
     </div>
 
@@ -78,8 +85,8 @@ summarised result.</p>
 <span class="r-in"><span>  <span class="fu">asCohortCharacteristicsResult</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> The following estimates will be calculated:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> age: mean</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> → Start summary of data, at 2026-12-08 01:09:38.443108</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Summary finished, at 2026-12-08 01:09:38.53989</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> → Start summary of data, at 2026-12-16 15:03:43.352498</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Summary finished, at 2026-12-16 15:03:43.445977</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 13</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   result_id cdm_name group_name  group_level strata_name strata_level</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       </span>

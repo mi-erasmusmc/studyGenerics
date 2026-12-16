@@ -18,8 +18,15 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/macos_solves.html">macOS solves</a></li>
-    <li><a class="dropdown-item" href="../articles/new_study_package.html">Create a Study Package</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/new_study_package.html">Create a Study Package</a></li>
+    <li><a class="dropdown-item" href="../articles/atlas_to_cohorts.html">From ATLAS to Study Cohorts</a></li>
+    <li><a class="dropdown-item" href="../articles/air_gapped_study.html">Installing and Running a Study on an Air-Gapped Machine</a></li>
+    <li><a class="dropdown-item" href="../articles/study_execution.html">Managing Study Execution</a></li>
+    <li><a class="dropdown-item" href="../articles/results_to_tables.html">From Study Results to Tables</a></li>
+    <li><a class="dropdown-item" href="../articles/github_workflow.html">A GitHub Workflow for Study Development</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Troubleshooting</h6></li>
+    <li><a class="dropdown-item" href="../articles/macos_solves.html">macOS solves</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -37,7 +44,7 @@
     </div>
 
     <div class="section level2">
-      <h2 id="all-functions">All functions<a class="anchor" aria-label="anchor" href="#all-functions"></a></h2>
+      <h2 id="create-a-study-package">Create a study package<a class="anchor" aria-label="anchor" href="#create-a-study-package"></a></h2>
 
 
 
@@ -48,31 +55,26 @@
 
       <dl><dt>
 
-          <code><a href="adjustInGefCohort.html">adjustInGefCohort()</a></code>
+          <code><a href="insertStructure.html">insertStructure()</a></code>
 
         </dt>
-        <dd>Adjust InGef outpatient cohort start dates</dd>
+        <dd>Set up study structure</dd>
+      </dl></div><div class="section level2">
+      <h2 id="prepare-concept-sets-and-cohorts">Prepare concept sets and cohorts<a class="anchor" aria-label="anchor" href="#prepare-concept-sets-and-cohorts"></a></h2>
 
-        <dt>
 
-          <code><a href="arrangeCdmNames.html">arrangeCdmNames()</a></code>
 
-        </dt>
-        <dd><code><a href="../reference/arrangeCdmNames.html">arrangeCdmNames()</a></code> verifies whether data partners' acronyms are valid and returns a vector ordered alphabetically by country.</dd>
+      <dl></dl></div><div class="section level2">
 
-        <dt>
 
-          <code><a href="asCohortCharacteristicsResult.html">asCohortCharacteristicsResult()</a></code>
 
-        </dt>
-        <dd>Convert a PatientProfiles summary for use in cohort characteristics tables</dd>
 
-        <dt>
+      <dl><dt>
 
-          <code><a href="assertCdmNames.html">assertCdmNames()</a></code>
+          <code><a href="pullConceptsAtlas.html">pullConceptsAtlas()</a></code>
 
         </dt>
-        <dd><code><a href="../reference/assertCdmNames.html">assertCdmNames()</a></code> verifies whether data partner names are valid and displays an error if they are not.</dd>
+        <dd>Download concept sets from ATLAS and save them in the package.</dd>
 
         <dt>
 
@@ -83,10 +85,49 @@
 
         <dt>
 
-          <code><a href="createCohortsFun.html">createCohortsFun()</a></code>
+          <code><a href="adjustInGefCohort.html">adjustInGefCohort()</a></code>
 
         </dt>
-        <dd>Load default content for <code>createCohorts.R</code></dd>
+        <dd>Adjust InGef outpatient cohort start dates</dd>
+      </dl></div><div class="section level2">
+      <h2 id="install-a-study-offline">Install a study offline<a class="anchor" aria-label="anchor" href="#install-a-study-offline"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="packageCellar.html">packageCellar()</a></code>
+
+        </dt>
+        <dd><code><a href="../reference/packageCellar.html">packageCellar()</a></code> saves files from a renv.lock file into a cellar folder</dd>
+
+        <dt>
+
+          <code><a href="installCellar.html">installCellar()</a></code>
+
+        </dt>
+        <dd><code><a href="../reference/installCellar.html">installCellar()</a></code> installs files already saved in a cellar</dd>
+      </dl></div><div class="section level2">
+      <h2 id="manage-study-execution">Manage study execution<a class="anchor" aria-label="anchor" href="#manage-study-execution"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="assertCdmNames.html">assertCdmNames()</a></code>
+
+        </dt>
+        <dd><code><a href="../reference/assertCdmNames.html">assertCdmNames()</a></code> verifies whether data partner names are valid and displays an error if they are not.</dd>
 
         <dt>
 
@@ -97,111 +138,6 @@
 
         <dt>
 
-          <code><a href="defaultContentCodeToRun.html">defaultContentCodeToRun()</a></code>
-
-        </dt>
-        <dd>Load default content for <code>CodeToRun.R</code></dd>
-
-        <dt>
-
-          <code><a href="defaultContentInstructions.html">defaultContentInstructions()</a></code>
-
-        </dt>
-        <dd>Load default content for <code>instructions.md</code></dd>
-
-        <dt>
-
-          <code><a href="defaultContentREADME.html">defaultContentREADME()</a></code>
-
-        </dt>
-        <dd>Load default content for <code>README.Rmd</code></dd>
-
-        <dt>
-
-          <code><a href="devCheckout.html">devCheckout()</a></code>
-
-        </dt>
-        <dd><code><a href="../reference/devCheckout.html">devCheckout()</a></code> checks out the <code>develop</code> branch and pulls its latest changes.</dd>
-
-        <dt>
-
-          <code><a href="insertDocs.html">insertDocs()</a></code>
-
-        </dt>
-        <dd>Insert default documentation files</dd>
-
-        <dt>
-
-          <code><a href="insertStructure.html">insertStructure()</a></code>
-
-        </dt>
-        <dd>Set up study structure</dd>
-
-        <dt>
-
-          <code><a href="insertStudyFiles.html">insertStudyFiles()</a></code>
-
-        </dt>
-        <dd>Insert default study files</dd>
-
-        <dt>
-
-          <code><a href="insertTests.html">insertTests()</a></code>
-
-        </dt>
-        <dd>Insert default test files</dd>
-
-        <dt>
-
-          <code><a href="installCellar.html">installCellar()</a></code>
-
-        </dt>
-        <dd><code><a href="../reference/installCellar.html">installCellar()</a></code> installs files already saved in a cellar</dd>
-
-        <dt>
-
-          <code><a href="issueOpen.html">issueOpen()</a></code>
-
-        </dt>
-        <dd><code><a href="../reference/issueOpen.html">issueOpen()</a></code> is a wrapper for gh::gh() to quickly create an issue in the current GitHub repository.</dd>
-
-        <dt>
-
-          <code><a href="packageCellar.html">packageCellar()</a></code>
-
-        </dt>
-        <dd><code><a href="../reference/packageCellar.html">packageCellar()</a></code> saves files from a renv.lock file into a cellar folder</dd>
-
-        <dt>
-
-          <code><a href="pullConceptsAtlas.html">pullConceptsAtlas()</a></code>
-
-        </dt>
-        <dd>Download concept sets from ATLAS and save them in the package.</dd>
-
-        <dt>
-
-          <code><a href="pullRequest.html">pullRequest()</a></code>
-
-        </dt>
-        <dd><code><a href="../reference/pullRequest.html">pullRequest()</a></code> is a wrapper for gh::gh() to quickly create a pull request to merge the current branch.</dd>
-
-        <dt>
-
-          <code><a href="runDiagnosticsFun.html">runDiagnosticsFun()</a></code>
-
-        </dt>
-        <dd>Load default content for <code>runDiagnostics.R</code></dd>
-
-        <dt>
-
-          <code><a href="runStudyFun.html">runStudyFun()</a></code>
-
-        </dt>
-        <dd>Load default content for <code>runStudy.R</code></dd>
-
-        <dt>
-
           <code><a href="setLoggers.html">setLoggers()</a></code>
 
         </dt>
@@ -209,10 +145,33 @@
 
         <dt>
 
+          <code><a href="zipStudyFiles.html">zipStudyFiles()</a></code>
+
+        </dt>
+        <dd><code><a href="../reference/zipStudyFiles.html">zipStudyFiles()</a></code> compresses study results</dd>
+      </dl></div><div class="section level2">
+      <h2 id="collect-and-present-results">Collect and present results<a class="anchor" aria-label="anchor" href="#collect-and-present-results"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
           <code><a href="unZipStudyFiles.html">unZipStudyFiles()</a></code>
 
         </dt>
         <dd>Unzip study result files</dd>
+
+        <dt>
+
+          <code><a href="arrangeCdmNames.html">arrangeCdmNames()</a></code>
+
+        </dt>
+        <dd><code><a href="../reference/arrangeCdmNames.html">arrangeCdmNames()</a></code> verifies whether data partners' acronyms are valid and returns a vector ordered alphabetically by country.</dd>
 
         <dt>
 
@@ -223,12 +182,43 @@
 
         <dt>
 
-          <code><a href="zipStudyFiles.html">zipStudyFiles()</a></code>
+          <code><a href="asCohortCharacteristicsResult.html">asCohortCharacteristicsResult()</a></code>
 
         </dt>
-        <dd><code><a href="../reference/zipStudyFiles.html">zipStudyFiles()</a></code> compresses study results</dd>
+        <dd>Convert a PatientProfiles summary for use in cohort characteristics tables</dd>
+      </dl></div><div class="section level2">
+      <h2 id="work-with-github">Work with GitHub<a class="anchor" aria-label="anchor" href="#work-with-github"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="issueOpen.html">issueOpen()</a></code>
+
+        </dt>
+        <dd><code><a href="../reference/issueOpen.html">issueOpen()</a></code> is a wrapper for gh::gh() to quickly create an issue in the current GitHub repository.</dd>
+
+        <dt>
+
+          <code><a href="pullRequest.html">pullRequest()</a></code>
+
+        </dt>
+        <dd><code><a href="../reference/pullRequest.html">pullRequest()</a></code> is a wrapper for gh::gh() to quickly create a pull request to merge the current branch.</dd>
+
+        <dt>
+
+          <code><a href="devCheckout.html">devCheckout()</a></code>
+
+        </dt>
+        <dd><code><a href="../reference/devCheckout.html">devCheckout()</a></code> checks out the <code>develop</code> branch and pulls its latest changes.</dd>
       </dl></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

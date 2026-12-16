@@ -45,7 +45,7 @@ zipStudyFiles(
   dbname = dbname
 )
 #> ℹ Exporting results to zip format
-#> ✔ Results exported to /tmp/RtmpItrrmR/examples/results_IPCI/results_IPCI_20261208.zip
-#> results_IPCI_20261208.zip
+#> ✔ Results exported to /tmp/Rtmp4JbeV8/examples/results_IPCI/results_IPCI_20261216.zip
+#> results_IPCI_20261216.zip
 unlink(outputDir, recursive = TRUE)
 ```

@@ -62,8 +62,4 @@ Save the update and close the text editor
 
 ### 2. R
 
-``` r
-
-# restart R and retry the installation
-install.packages("iCantRememberTheNameOfThePackageIhadThisIssueWith")
-```
+Restart R and repeat the package installation that failed.
