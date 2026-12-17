@@ -156,6 +156,19 @@ test_that("the two-site table has the expected country order, labels and means",
   expect_equal(as.numeric(unlist(means)), c(57.5, 67.5, 52.5, 62.5))
 })
 
+test_that("the medication tables show the requested order and paired counts and percentages", {
+  for (pkg in c("PatientProfiles", "CohortCharacteristics", "visOmopResults")) {
+    skip_if_not_installed(pkg)
+  }
+  skip_if_not_installed("omopgenerics", "1.4.1")
+  eval(articleCode("results_to_tables", "order-medications"))
+  expect_identical(medTable$Sex, rep(c("Male", "Female", "overall"), each = 3))
+  expect_identical(medTable[["Variable level"]], rep(c("B", "A", "C"), 3))
+  eval(articleCode("results_to_tables", "rank-medications"))
+  expect_identical(rankedTable[["Variable level"]], c("B", "C", "A"))
+  expect_identical(rankedTable[["New users"]], c("5 (50.00%)", "3 (30.00%)", "2 (20.00%)"))
+})
+
 test_that("the GitHub article uses the issue branch and returns to updated develop", {
   skip_if_not_installed("gh")
   skip_if_not_installed("gert")
