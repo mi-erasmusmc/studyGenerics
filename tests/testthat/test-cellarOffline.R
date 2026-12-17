@@ -169,10 +169,12 @@ test_that("a restored Windows R 4.4 library loads SqlRender (#35)", {
 
   # Start fresh so testthat's loaded rlang cannot mask a broken project DLL.
   check <- quote({
-    lib <- commandArgs(trailingOnly = TRUE)[[1L]]
+    args <- commandArgs(trailingOnly = TRUE)
+    lib <- args[[1L]]
+    package <- args[[2L]]
     .libPaths(lib, include.site = FALSE)
     stopifnot(!"rlang" %in% loadedNamespaces())
-    library(SqlRender, lib.loc = lib)
+    library(package, lib.loc = lib, character.only = TRUE)
     dll <- getLoadedDLLs()[["rlang"]][["path"]]
     expected <- file.path(lib, "rlang", "libs", "x64", "rlang.dll")
     stopifnot(identical(
@@ -182,7 +184,7 @@ test_that("a restored Windows R 4.4 library loads SqlRender (#35)", {
   })
   status <- system2(
     file.path(R.home("bin"), "Rscript.exe"),
-    args = c("--vanilla", "-", shQuote(lib)),
+    args = c("--vanilla", "-", shQuote(lib), records$SqlRender$Package),
     input = deparse(check)
   )
   expect_equal(status, 0L)
