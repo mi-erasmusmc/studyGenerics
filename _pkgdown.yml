@@ -43,6 +43,7 @@ reference:
   - insertDocs
   - insertStudyFiles
   - insertTests
+  - mergeResultsFun
   - runDiagnosticsFun
   - runStudyFun
 
