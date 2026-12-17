@@ -51,8 +51,8 @@ result <- dplyr::tibble(subject_id = 1:3, drug = c("A", "B", "B")) |>
   PatientProfiles::summariseResult(variables = "drug", estimates = c("count", "percentage"))
 #> ℹ The following estimates will be calculated:
 #> • drug: count, percentage
-#> → Start summary of data, at 2026-12-17 22:51:30.666908
-#> ✔ Summary finished, at 2026-12-17 22:51:30.742254
+#> → Start summary of data, at 2026-12-17 22:54:49.501193
+#> ✔ Summary finished, at 2026-12-17 22:54:49.566215
 arrangeSummarisedResult(result, order = list(variable_level = c("B", "A")))
 #> # A tibble: 6 × 13
 #>   result_id cdm_name group_name group_level strata_name strata_level
