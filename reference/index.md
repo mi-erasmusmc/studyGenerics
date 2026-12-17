@@ -9,6 +9,8 @@
 
 - [`pullConceptsAtlas()`](https://mi-erasmusmc.github.io/studyGenerics/reference/pullConceptsAtlas.md)
   : Download concept sets from ATLAS and save them in the package.
+- [`filterConcepts()`](https://mi-erasmusmc.github.io/studyGenerics/reference/filterConcepts.md)
+  : Filter concept sets by name
 - [`codelistByConcept()`](https://mi-erasmusmc.github.io/studyGenerics/reference/codelistByConcept.md)
   : Create one codelist entry per included concept
 - [`adjustInGefCohort()`](https://mi-erasmusmc.github.io/studyGenerics/reference/adjustInGefCohort.md)
@@ -61,6 +63,10 @@
   [`arrangeCdmNames()`](https://mi-erasmusmc.github.io/studyGenerics/reference/arrangeCdmNames.md)
   verifies whether data partners' acronyms are valid and returns a
   vector ordered alphabetically by country.
+
+- [`arrangeSummarisedResult()`](https://mi-erasmusmc.github.io/studyGenerics/reference/arrangeSummarisedResult.md)
+  [`arrangeByEstimate()`](https://mi-erasmusmc.github.io/studyGenerics/reference/arrangeSummarisedResult.md)
+  : Order a summarised result for display
 
 - [`updateColumnValues()`](https://mi-erasmusmc.github.io/studyGenerics/reference/updateColumnValues.md)
   : Update values in a summarised result

@@ -42,7 +42,7 @@ and `objective3.R` among the generated files.
     │   ├── runDiagnostics.R
     │   ├── utils.R
     │   ├── globals.R
-    │   ├── merge.R
+    │   ├── mergeResults.R
     │   └── objective1.R, objective2.R, objective3.R
     ├── inst/
     │   ├── cohorts/
@@ -89,3 +89,48 @@ stopifnot("studyGenerics" %in% names(renv::lockfile_read("renv.lock")$Packages))
 
 Commit the lockfile with the study. Run `devtools::document()` and
 `devtools::check()` once you have implemented the objectives.
+
+## Archive and merge partner results
+
+The study team keeps the original ZIPs returned by data partners under
+`archiving/execution/01. Data/`. Create a folder for each run and a
+subfolder for each partner. Keep one selected ZIP per partner and
+analysis in a run. Put reruns in a separate run folder.
+
+In this example, the first run collected diagnostics and the second
+collected study results.
+
+``` text
+archiving/execution/01. Data/
+├── 01. Run 1/
+│   ├── IPCI/results_diagnostics_IPCI_20261201.zip
+│   └── SIDIAP/results_diagnostics_SIDIAP_20261201.zip
+└── 02. Run 2/
+    ├── IPCI/results_IPCI_20261215.zip
+    └── SIDIAP/results_SIDIAP_20261215.zip
+```
+
+From the study project root, source the generated script and pass each
+function the folder for a single run and the Shiny app directory.
+
+``` r
+
+source("R/mergeResults.R")
+mergeDiagnostics("archiving/execution/01. Data/01. Run 1", "extras/shiny")
+mergeStudy("archiving/execution/01. Data/02. Run 2", "extras/shiny")
+```
+
+Both functions search the partner folders recursively, extract ZIPs to a
+temporary folder and combine CSVs exported by
+[`omopgenerics::exportSummarisedResult()`](https://darwin-eu.github.io/omopgenerics/reference/exportSummarisedResult.html).
+Each saves a `summarised_result` that you can load with
+[`readRDS()`](https://rdrr.io/r/base/readRDS.html).
+
+| Function | CSV files in the selected ZIPs | Output relative to the app directory |
+|:---|:---|:---|
+| `mergeDiagnostics()` | Files starting with `diagnostics_` | `results_diagnostics/diagnostics.rds` |
+| `mergeStudy()` | All other CSV files | `results/study.rds` |
+
+Rerunning a merge replaces its RDS file and leaves the original ZIPs
+unchanged. The generated `.gitignore` and `.Rbuildignore` exclude the
+archive and both output folders shown here.

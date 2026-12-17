@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">studyGenerics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <h1>From Study Results to Tables</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/mi-erasmusmc/studyGenerics/blob/v0.3.2/vignettes/results_to_tables.Rmd" class="external-link"><code>vignettes/results_to_tables.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mi-erasmusmc/studyGenerics/blob/main/vignettes/results_to_tables.Rmd" class="external-link"><code>vignettes/results_to_tables.Rmd</code></a></small>
       <div class="d-none name"><code>results_to_tables.Rmd</code></div>
     </div>
 
@@ -139,7 +139,7 @@ in <code>group_level</code>.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">characteristics</span> <span class="op">&lt;-</span> <span class="fu">studyGenerics</span><span class="fu">::</span><span class="fu"><a href="../reference/asCohortCharacteristicsResult.html">asCohortCharacteristicsResult</a></span><span class="op">(</span><span class="va">results</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">cdm_name</span>, <span class="va">databases</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">studyGenerics</span><span class="fu">::</span><span class="fu"><a href="../reference/arrangeSummarisedResult.html">arrangeSummarisedResult</a></span><span class="op">(</span>order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cdm_name <span class="op">=</span> <span class="va">databases</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ageTable</span> <span class="op">&lt;-</span> <span class="fu">CohortCharacteristics</span><span class="fu">::</span><span class="fu"><a href="https://darwin-eu.github.io/CohortCharacteristics/reference/tableCharacteristics.html" class="external-link">tableCharacteristics</a></span><span class="op">(</span></span>
 <span>  <span class="va">characteristics</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"tibble"</span>,</span>
@@ -168,6 +168,58 @@ example data.</p>
 </tr>
 </tbody>
 </table>
+</div>
+<div class="section level2">
+<h2 id="set-the-order-of-strata-and-medications">4. Set the order of strata and medications<a class="anchor" aria-label="anchor" href="#set-the-order-of-strata-and-medications"></a>
+</h2>
+<p>The order of the columns in the list sets their priority. Here we
+show male, female and overall results, with medications B, A and C in
+each stratum. Any unlisted values appear last and keep their original
+labels.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">medications</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
+<span>  subject_id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>,</span>
+<span>  cohort_name <span class="op">=</span> <span class="st">"New users"</span>,</span>
+<span>  sex <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Female"</span>, <span class="st">"Male"</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>  medication <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">PatientProfiles</span><span class="fu">::</span><span class="fu"><a href="https://darwin-eu.github.io/PatientProfiles/reference/summariseResult.html" class="external-link">summariseResult</a></span><span class="op">(</span></span>
+<span>    group <span class="op">=</span> <span class="st">"cohort_name"</span>, strata <span class="op">=</span> <span class="st">"sex"</span>, variables <span class="op">=</span> <span class="st">"medication"</span>,</span>
+<span>    estimates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"count"</span>, <span class="st">"percentage"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">studyGenerics</span><span class="fu">::</span><span class="fu"><a href="../reference/asCohortCharacteristicsResult.html">asCohortCharacteristicsResult</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">variable_name</span> <span class="op">==</span> <span class="st">"medication"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">medTable</span> <span class="op">&lt;-</span> <span class="va">medications</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">studyGenerics</span><span class="fu">::</span><span class="fu"><a href="../reference/arrangeSummarisedResult.html">arrangeSummarisedResult</a></span><span class="op">(</span>order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    strata_level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Male"</span>, <span class="st">"Female"</span>, <span class="st">"overall"</span><span class="op">)</span>,</span>
+<span>    variable_level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B"</span>, <span class="st">"A"</span>, <span class="st">"C"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">CohortCharacteristics</span><span class="fu">::</span><span class="fu"><a href="https://darwin-eu.github.io/CohortCharacteristics/reference/tableCharacteristics.html" class="external-link">tableCharacteristics</a></span><span class="op">(</span></span>
+<span>    header <span class="op">=</span> <span class="st">"cohort_name"</span>, type <span class="op">=</span> <span class="st">"tibble"</span>,</span>
+<span>    .options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>includeHeaderName <span class="op">=</span> <span class="cn">FALSE</span>, includeHeaderKey <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="va">medTable</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="rank-medications-by-percentage">5. Rank medications by percentage<a class="anchor" aria-label="anchor" href="#rank-medications-by-percentage"></a>
+</h2>
+<p>To show the most common medications first, sort the summary before
+formatting the counts and percentages. Each result ID, database, group
+and stratum has its own ranking. For a table with a single ranking,
+select the population of interest first.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rankedTable</span> <span class="op">&lt;-</span> <span class="va">medications</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">strata_name</span> <span class="op">==</span> <span class="st">"overall"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">studyGenerics</span><span class="fu">::</span><span class="fu"><a href="../reference/arrangeSummarisedResult.html">arrangeByEstimate</a></span><span class="op">(</span>estimate <span class="op">=</span> <span class="st">"percentage"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">CohortCharacteristics</span><span class="fu">::</span><span class="fu"><a href="https://darwin-eu.github.io/CohortCharacteristics/reference/tableCharacteristics.html" class="external-link">tableCharacteristics</a></span><span class="op">(</span></span>
+<span>    header <span class="op">=</span> <span class="st">"cohort_name"</span>, type <span class="op">=</span> <span class="st">"tibble"</span>,</span>
+<span>    .options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>includeHeaderName <span class="op">=</span> <span class="cn">FALSE</span>, includeHeaderKey <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="va">rankedTable</span></span></code></pre></div>
+<p>The rows now show B (50%), C (30%) and A (20%). Use
+<code>descending = FALSE</code> for the reverse order. Suppressed and
+missing percentages come last in both directions.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

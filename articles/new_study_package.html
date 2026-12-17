@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">studyGenerics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,7 @@
       <h1>Create a Study Package</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/mi-erasmusmc/studyGenerics/blob/v0.3.2/vignettes/new_study_package.Rmd" class="external-link"><code>vignettes/new_study_package.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/mi-erasmusmc/studyGenerics/blob/main/vignettes/new_study_package.Rmd" class="external-link"><code>vignettes/new_study_package.Rmd</code></a></small>
       <div class="d-none name"><code>new_study_package.Rmd</code></div>
     </div>
 
@@ -106,7 +106,7 @@ used to create the documentation and tests.</p>
 │   ├── runDiagnostics.R
 │   ├── utils.R
 │   ├── globals.R
-│   ├── merge.R
+│   ├── mergeResults.R
 │   └── objective1.R, objective2.R, objective3.R
 ├── inst/
 │   ├── cohorts/
@@ -148,6 +148,64 @@ other study dependencies.</p>
 <p>Commit the lockfile with the study. Run
 <code>devtools::document()</code> and <code>devtools::check()</code>
 once you have implemented the objectives.</p>
+</div>
+<div class="section level2">
+<h2 id="archive-and-merge-partner-results">Archive and merge partner results<a class="anchor" aria-label="anchor" href="#archive-and-merge-partner-results"></a>
+</h2>
+<p>The study team keeps the original ZIPs returned by data partners
+under <code>archiving/execution/01. Data/</code>. Create a folder for
+each run and a subfolder for each partner. Keep one selected ZIP per
+partner and analysis in a run. Put reruns in a separate run folder.</p>
+<p>In this example, the first run collected diagnostics and the second
+collected study results.</p>
+<pre class="text"><code>archiving/execution/01. Data/
+├── 01. Run 1/
+│   ├── IPCI/results_diagnostics_IPCI_20261201.zip
+│   └── SIDIAP/results_diagnostics_SIDIAP_20261201.zip
+└── 02. Run 2/
+    ├── IPCI/results_IPCI_20261215.zip
+    └── SIDIAP/results_SIDIAP_20261215.zip</code></pre>
+<p>From the study project root, source the generated script and pass
+each function the folder for a single run and the Shiny app
+directory.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="st">"R/mergeResults.R"</span><span class="op">)</span></span>
+<span><span class="fu">mergeDiagnostics</span><span class="op">(</span><span class="st">"archiving/execution/01. Data/01. Run 1"</span>, <span class="st">"extras/shiny"</span><span class="op">)</span></span>
+<span><span class="fu">mergeStudy</span><span class="op">(</span><span class="st">"archiving/execution/01. Data/02. Run 2"</span>, <span class="st">"extras/shiny"</span><span class="op">)</span></span></code></pre></div>
+<p>Both functions search the partner folders recursively, extract ZIPs
+to a temporary folder and combine CSVs exported by
+<code><a href="https://darwin-eu.github.io/omopgenerics/reference/exportSummarisedResult.html" class="external-link">omopgenerics::exportSummarisedResult()</a></code>. Each saves a
+<code>summarised_result</code> that you can load with
+<code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS()</a></code>.</p>
+<table class="table">
+<colgroup>
+<col width="12%">
+<col width="39%">
+<col width="48%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Function</th>
+<th align="left">CSV files in the selected ZIPs</th>
+<th align="left">Output relative to the app directory</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>mergeDiagnostics()</code></td>
+<td align="left">Files starting with <code>diagnostics_</code>
+</td>
+<td align="left"><code>results_diagnostics/diagnostics.rds</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>mergeStudy()</code></td>
+<td align="left">All other CSV files</td>
+<td align="left"><code>results/study.rds</code></td>
+</tr>
+</tbody>
+</table>
+<p>Rerunning a merge replaces its RDS file and leaves the original ZIPs
+unchanged. The generated <code>.gitignore</code> and
+<code>.Rbuildignore</code> exclude the archive and both output folders
+shown here.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

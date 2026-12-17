@@ -4,7 +4,9 @@ Creates the standard structure required for a new OMOP study package. It
 creates folders, R scripts, tests and documentation and declares the
 standard DARWIN EU®/OHDSI dependencies in the study package DESCRIPTION.
 The study developer can then install the dependencies and create a
-lockfile.
+lockfile. The generated `README.Rmd` explains where to store partner ZIP
+files and how to use `mergeStudy()` and `mergeDiagnostics()` in
+`R/mergeResults.R`.
 
 ## Usage
 

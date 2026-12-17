@@ -1,5 +1,24 @@
 # Changelog
 
+## studyGenerics 0.4.0
+
+- [`filterConcepts()`](https://mi-erasmusmc.github.io/studyGenerics/reference/filterConcepts.md)
+  selects concept sets by name using a regular expression
+  ([\#57](https://github.com/mi-erasmusmc/studyGenerics/issues/57)).
+- [`arrangeSummarisedResult()`](https://mi-erasmusmc.github.io/studyGenerics/reference/arrangeSummarisedResult.md)
+  orders databases, strata and variables using named lists of levels
+  ([\#50](https://github.com/mi-erasmusmc/studyGenerics/issues/50),
+  [\#54](https://github.com/mi-erasmusmc/studyGenerics/issues/54),
+  [\#56](https://github.com/mi-erasmusmc/studyGenerics/issues/56)).
+- [`arrangeByEstimate()`](https://mi-erasmusmc.github.io/studyGenerics/reference/arrangeSummarisedResult.md)
+  ranks rows within each database, group and stratum while keeping
+  counts and percentages together
+  ([\#55](https://github.com/mi-erasmusmc/studyGenerics/issues/55)).
+- [`insertStructure()`](https://mi-erasmusmc.github.io/studyGenerics/reference/insertStructure.md)
+  generates `R/mergeResults.R` and instructions for archiving and
+  merging partner study and diagnostics results
+  ([\#180](https://github.com/mi-erasmusmc/studyGenerics/issues/180)).
+
 ## studyGenerics 0.3.2
 
 - [`installCellar()`](https://mi-erasmusmc.github.io/studyGenerics/reference/installCellar.md)
