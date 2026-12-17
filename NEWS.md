@@ -1,4 +1,4 @@
-# studyGenerics (development version)
+# studyGenerics 0.4.0
 
 * `filterConcepts()` selects concept sets by name using a regular expression (#57).
 * `arrangeSummarisedResult()` orders databases, strata and variables using named lists of levels (#50, #54, #56).
