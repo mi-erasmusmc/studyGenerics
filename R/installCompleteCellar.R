@@ -19,6 +19,8 @@ installCompleteCellar <- function(path, project, library, lockfile) {
 
   needed <- cellarMismatches(records, library)
   if (length(needed)) {
+    # Resolve dependencies from the archives. Keep the lock records for verification.
+    installRecords <- records
     for (name in names(records)) {
       record <- records[[name]]
       id <- if (isCranRecord(record)) record$Version else record$RemoteSha %||% record$Version
@@ -32,16 +34,24 @@ installCompleteCellar <- function(path, project, library, lockfile) {
       if (!length(found)) {
         cli::cli_abort("Missing archive for {.pkg {name}} {record$Version} in {.path {path}}.")
       }
-      records[[name]]$Path <- found[[1L]]
+      installRecords[[name]]$Path <- found[[1L]]
+      installRecords[[name]]$Source <- "Local"
+      # renv needs a printable reference for local archives with GitHub metadata.
+      if (isGithubRecord(record) && is.null(record$RemotePkgRef)) {
+        installRecords[[name]]$RemotePkgRef <- paste0(
+          record$RemoteUsername, "/", record$RemoteRepo, "@", record$RemoteSha
+        )
+      }
     }
 
     withr::local_options(list(
-      renv.config.repos.override = c(CRAN = paste0("file:///", sub("^/", "", path))),
+      repos = character(),
+      renv.config.repos.override = character(),
       renv.config.install.remotes = FALSE,
       renv.config.pak.enabled = FALSE
     ))
     renv::install(
-      packages = unname(records), library = library, project = project,
+      packages = unname(installRecords), library = library, project = project,
       rebuild = needed, prompt = FALSE, transactional = TRUE
     )
   }

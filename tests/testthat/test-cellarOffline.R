@@ -94,10 +94,10 @@ test_that("verification checks the target library, version and GitHub SHA", {
   expect_identical(cellarMismatches(list(cellarfixture = record), lib), "cellarfixture")
 })
 
-test_that("a complete cellar verifies local archives in the default project library", {
+test_that("a complete cellar verifies local archives without querying repositories (#206)", {
   skip_on_cran()
   project <- withr::local_tempdir()
-  cellar <- withr::local_tempdir()
+  cellar <- withr::local_tempdir(pattern = "offline cellar ")
   withr::local_envvar(c(RENV_PATHS_LIBRARY_ROOT = withr::local_tempdir(),
                         RENV_PATHS_ROOT = withr::local_tempdir()))
   renvVersion <- as.character(utils::packageVersion("renv"))
@@ -116,14 +116,29 @@ test_that("a complete cellar verifies local archives in the default project libr
   withr::with_dir(source, utils::tar(file.path(cellar, paste0("cellarfixture_", sha, ".tar.gz")),
                                     "repo-commit", compression = "gzip", tar = "internal"))
   lock <- list(Packages = list(
-    renv = list(Package = "renv", Version = renvVersion, Source = "Repository", Repository = "CRAN"),
+    renv = list(Package = "renv", Version = renvVersion, Source = "Repository",
+                Repository = "https://packagemanager.posit.co/cran/latest"),
     cellarfixture = list(Package = "cellarfixture", Version = "1.2.3", Source = "GitHub",
                          RemoteType = "github", RemoteRepo = "repo", RemoteUsername = "test",
                          RemoteSha = sha)
   ))
   file <- file.path(cellar, "cellar.lock")
   renv::lockfile_write(lock, file)
+
+  # Failed index requests can be non-fatal, so count the attempts directly.
+  queries <- character()
+  local_mocked_bindings(
+    renv_available_packages_query = function(type, repos, ...) {
+      queries <<- c(queries, repos)
+      list()
+    },
+    .package = "renv"
+  )
+  before <- options("repos", "renv.config.repos.override")
   installCellar(cellar, project)
+  expect_identical(options("repos", "renv.config.repos.override"), before)
+  expect_no_error(installCellar(cellar, project))
+  expect_length(queries, 0L)
   lib <- renv::paths$library(project = project)
   expect_identical(as.character(utils::packageVersion("renv", lib.loc = lib)), renvVersion)
   expect_identical(as.character(utils::packageVersion("cellarfixture", lib.loc = lib)), "1.2.3")
