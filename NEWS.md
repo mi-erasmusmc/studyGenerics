@@ -1,3 +1,7 @@
+# studyGenerics (development version)
+
+* `insertStructure()` generates `R/mergeResults.R` and instructions for archiving and merging partner study and diagnostics results (#180).
+
 # studyGenerics 0.3.2
 
 * `installCellar()` restores complete cellars directly from local archives without querying package repositories, including when the path contains spaces (#206).
