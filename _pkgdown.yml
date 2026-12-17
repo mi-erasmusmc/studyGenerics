@@ -25,6 +25,7 @@ reference:
   contents:
   - unZipStudyFiles
   - arrangeCdmNames
+  - arrangeSummarisedResult
   - updateColumnValues
   - asCohortCharacteristicsResult
 - title: Work with GitHub

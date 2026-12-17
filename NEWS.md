@@ -1,5 +1,7 @@
 # studyGenerics (development version)
 
+* `arrangeSummarisedResult()` orders databases, strata and variables using named lists of levels (#50, #54, #56).
+* `arrangeByEstimate()` ranks rows within each database, group and stratum while keeping counts and percentages together (#55).
 * `insertStructure()` generates `R/mergeResults.R` and instructions for archiving and merging partner study and diagnostics results (#180).
 
 # studyGenerics 0.3.2
