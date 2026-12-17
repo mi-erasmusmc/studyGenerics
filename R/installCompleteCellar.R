@@ -34,14 +34,11 @@ installCompleteCellar <- function(path, project, library, lockfile) {
       if (!length(found)) {
         cli::cli_abort("Missing archive for {.pkg {name}} {record$Version} in {.path {path}}.")
       }
-      installRecords[[name]]$Path <- found[[1L]]
+      # RemoteUrl lets renv use the original file. Path can copy a Windows
+      # binary to a .tar.gz file, which renv then tries to unpack as a tarball.
       installRecords[[name]]$Source <- "Local"
-      # renv needs a printable reference for local archives with GitHub metadata.
-      if (isGithubRecord(record) && is.null(record$RemotePkgRef)) {
-        installRecords[[name]]$RemotePkgRef <- paste0(
-          record$RemoteUsername, "/", record$RemoteRepo, "@", record$RemoteSha
-        )
-      }
+      installRecords[[name]]$Path <- NULL
+      installRecords[[name]]$RemoteUrl <- found[[1L]]
     }
 
     withr::local_options(list(
