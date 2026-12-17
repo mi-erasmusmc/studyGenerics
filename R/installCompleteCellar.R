@@ -41,12 +41,6 @@ installCompleteCellar <- function(path, project, library, lockfile) {
       installRecords[[name]]$RemoteUrl <- found[[1L]]
     }
 
-    withr::local_options(list(
-      repos = character(),
-      renv.config.repos.override = character(),
-      renv.config.install.remotes = FALSE,
-      renv.config.pak.enabled = FALSE
-    ))
     renv::install(
       packages = unname(installRecords), library = library, project = project,
       rebuild = needed, prompt = FALSE, transactional = TRUE
