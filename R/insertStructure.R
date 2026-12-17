@@ -4,6 +4,8 @@
 #' It creates folders, R scripts, tests and documentation and declares the
 #' standard DARWIN EU®/OHDSI dependencies in the study package DESCRIPTION.
 #' The study developer can then install the dependencies and create a lockfile.
+#' The generated `README.Rmd` explains where to store partner ZIP files and
+#' how to use `mergeStudy()` and `mergeDiagnostics()` in `R/mergeResults.R`.
 #'
 #' @param studyName Character string identifying the study, for example
 #' `"P1-C1-001"`. Hyphens, spaces and slashes are removed to create the package name.
@@ -64,7 +66,7 @@ insertStructure <- function(
     "omopgenerics", "PhenotypeR", "DrugExposureDiagnostics",
     "CohortConstructor", "IncidencePrevalence", "DrugUtilisation",
     "CohortCharacteristics", "CohortSurvival", "visOmopResults",
-    "DarwinShinyModules"
+    "readr", "DarwinShinyModules"
   )
   usethis::create_package(
     path = path,
@@ -150,7 +152,11 @@ insertStudyFiles <- function(
     writeLines(runDiagnosticsFun(), file.path(path, "R", "runDiagnostics.R"))
     usethis::use_r("utils", open = FALSE)
     usethis::use_r("globals", open = FALSE)
-    usethis::use_r("merge", open = FALSE)
+    usethis::use_r("mergeResults", open = FALSE)
+    writeLines(mergeResultsFun(), file.path(path, "R", "mergeResults.R"))
+    data_dirs <- c("archiving", "extras/shiny/results", "extras/shiny/results_diagnostics")
+    usethis::use_git_ignore(paste0(data_dirs, "/"))
+    usethis::use_build_ignore(data_dirs)
     for (i in 1:n_obj) {
       usethis::use_r(paste0("objective", i), open = FALSE)
     }
@@ -545,6 +551,82 @@ runDiagnosticsFun <- function(path = ".") {
   )
 }
 
+#' Load default content for `mergeResults.R`
+#'
+#' @return
+#' A character vector containing the default contents of `mergeResults.R`.
+mergeResultsFun <- function() {
+  extract <- c(
+    "  checkmate::assertString(results_shiny, min.chars = 1)",
+    "  extracted <- tempfile(\"merge-\")",
+    "  on.exit(unlink(extracted, recursive = TRUE), add = TRUE)",
+    "  studyGenerics::unZipStudyFiles(",
+    "    path = path, pattern = pattern, negate = negate,",
+    "    recursive = recursive, outputDir = extracted",
+    "  )",
+    ""
+  )
+  save <- c(
+    "  if (!length(files)) {",
+    "    stop(\"No matching result CSV files found in the selected archives.\")",
+    "  }",
+    "  results <- omopgenerics::importSummarisedResult(files)",
+    "  if (!nrow(results)) {",
+    "    stop(\"No summarised results could be imported.\")",
+    "  }",
+    "",
+    "  if (!dir.exists(dirname(output))) {",
+    "    dir.create(dirname(output), recursive = TRUE)",
+    "  }",
+    "  saveRDS(results, output)",
+    "  invisible(NULL)",
+    "}"
+  )
+  c(
+    "#' Merge partner results for the study's Shiny app",
+    "#'",
+    "#' @param path Folder containing the partner ZIP files for one run.",
+    "#' @param results_shiny Shiny app directory for the merged results.",
+    "#' @param pattern Regular expression matched against archive paths.",
+    "#' @param negate If TRUE, select archives that do not match the pattern.",
+    "#' @param recursive Search partner subdirectories for archives.",
+    "#' @returns Invisibly returns NULL after writing `results/study.rds` or",
+    "#'   `results_diagnostics/diagnostics.rds` under `results_shiny`.",
+    "#' @keywords internal",
+    "#' @rdname mergeResults",
+    "mergeStudy <- function(",
+    "    path,",
+    "    results_shiny,",
+    "    pattern = \"(^|/)results_(?!diagnostics_)[^/]+[.]zip$\",",
+    "    negate = FALSE,",
+    "    recursive = TRUE",
+    "    ) {",
+    extract,
+    "  # A study ZIP can also contain CSV files from an earlier diagnostics run.",
+    "  files <- list.files(",
+    "    extracted, pattern = \"[.]csv$\", recursive = TRUE, full.names = TRUE",
+    "  )",
+    "  files <- files[!startsWith(basename(files), \"diagnostics_\")]",
+    "  output <- file.path(results_shiny, \"results\", \"study.rds\")",
+    save,
+    "",
+    "#' @rdname mergeResults",
+    "mergeDiagnostics <- function(",
+    "    path,",
+    "    results_shiny,",
+    "    pattern = \"(^|/)results_diagnostics_[^/]+[.]zip$\",",
+    "    negate = FALSE,",
+    "    recursive = TRUE",
+    "    ) {",
+    extract,
+    "  files <- list.files(",
+    "    extracted, pattern = \"^diagnostics_.*[.]csv$\", recursive = TRUE, full.names = TRUE",
+    "  )",
+    "  output <- file.path(results_shiny, \"results_diagnostics\", \"diagnostics.rds\")",
+    save
+  )
+}
+
 #' Load default content for `README.Rmd`
 #'
 #' @param studyNumber Character string identifying the study number, e.g. `"P1-C1-001"`.
@@ -576,6 +658,36 @@ defaultContentREADME <- function(studyNumber) {
     "**Instructions:**",
     "",
     "The instructions on how to run the study code are provided in the [instructions.md](instructions.md) file.",
+    "",
+    "**Archiving and merging partner results**",
+    "",
+    "Keep the original ZIPs under `archiving/execution/01. Data/`, with one folder",
+    "per run and one subfolder per partner. Keep only the selected ZIP for each",
+    "partner and analysis in that run. For example, Run 1 contains diagnostics",
+    "and Run 2 contains study results.",
+    "",
+    "```text",
+    "archiving/execution/01. Data/",
+    "  01. Run 1/",
+    "    IPCI/results_diagnostics_IPCI_20261201.zip",
+    "    SIDIAP/results_diagnostics_SIDIAP_20261201.zip",
+    "  02. Run 2/",
+    "    IPCI/results_IPCI_20261215.zip",
+    "    SIDIAP/results_SIDIAP_20261215.zip",
+    "```",
+    "",
+    "From the study project root, run the following after receiving the ZIPs.",
+    "",
+    "```r",
+    "source(\"R/mergeResults.R\")",
+    "mergeDiagnostics(\"archiving/execution/01. Data/01. Run 1\", \"extras/shiny\")",
+    "mergeStudy(\"archiving/execution/01. Data/02. Run 2\", \"extras/shiny\")",
+    "```",
+    "",
+    "The functions combine the partners' summaries in",
+    "`extras/shiny/results_diagnostics/diagnostics.rds` and",
+    "`extras/shiny/results/study.rds`. Rerunning a merge replaces its RDS file.",
+    "The original ZIPs stay in place. Git and R package builds ignore these data folders.",
     "",
     "**Disclaimer:**",
     "",
