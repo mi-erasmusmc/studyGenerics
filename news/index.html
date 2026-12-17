@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">studyGenerics</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,9 +41,16 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/mi-erasmusmc/studyGenerics/blob/develop/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/mi-erasmusmc/studyGenerics/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.2" id="studygenerics-032">studyGenerics 0.3.2<a class="anchor" aria-label="anchor" href="#studygenerics-032"></a></h2>
+<ul><li>
+<code><a href="../reference/installCellar.html">installCellar()</a></code> restores complete cellars directly from local archives without querying package repositories, including when the path contains spaces (<a href="https://github.com/mi-erasmusmc/studyGenerics/issues/206" class="external-link">#206</a>).</li>
+<li>Windows tests verify that R 4.4 can load <code>SqlRender</code> with the restored project library’s <code>rlang.dll</code> (<a href="https://github.com/mi-erasmusmc/studyGenerics/issues/35" class="external-link">#35</a>).</li>
+<li>The package website now groups examples into six study workflows, including offline installation on Windows (<a href="https://github.com/mi-erasmusmc/studyGenerics/issues/204" class="external-link">#204</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.1" id="studygenerics-031">studyGenerics 0.3.1<a class="anchor" aria-label="anchor" href="#studygenerics-031"></a></h2>
 <ul><li><p>Cellar creation and verification now read metadata only for the packages they need (<a href="https://github.com/mi-erasmusmc/studyGenerics/issues/164" class="external-link">#164</a>).</p></li>

@@ -1,5 +1,18 @@
 # Changelog
 
+## studyGenerics 0.3.2
+
+- [`installCellar()`](https://mi-erasmusmc.github.io/studyGenerics/reference/installCellar.md)
+  restores complete cellars directly from local archives without
+  querying package repositories, including when the path contains spaces
+  ([\#206](https://github.com/mi-erasmusmc/studyGenerics/issues/206)).
+- Windows tests verify that R 4.4 can load `SqlRender` with the restored
+  project library’s `rlang.dll`
+  ([\#35](https://github.com/mi-erasmusmc/studyGenerics/issues/35)).
+- The package website now groups examples into six study workflows,
+  including offline installation on Windows
+  ([\#204](https://github.com/mi-erasmusmc/studyGenerics/issues/204)).
+
 ## studyGenerics 0.3.1
 
 - Cellar creation and verification now read metadata only for the
