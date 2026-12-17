@@ -2,7 +2,7 @@ Package: studyGenerics
 Type: Package
 Title: A Centralised Repository of Tested and Frequently Used Methods for
     Observational Medical Outcomes Partnership Common Data Model Studies
-Version: 0.3.1
+Version: 0.3.2
 Authors@R: c(
     person(
       "Cesar", "Barboza",
@@ -65,6 +65,7 @@ Suggests:
     CDMConnector,
     CodelistGenerator,
     CohortCharacteristics,
+    CohortConstructor,
     DBI,
     desc,
     duckdb,
@@ -77,6 +78,7 @@ Suggests:
     omopgenerics (>= 1.4.1),
     PatientProfiles,
     purrr,
+    readr,
     rmarkdown,
     RJSONIO,
     testthat (>= 3.2.0),

@@ -19,6 +19,8 @@ installCompleteCellar <- function(path, project, library, lockfile) {
 
   needed <- cellarMismatches(records, library)
   if (length(needed)) {
+    # Resolve dependencies from the archives. Keep the lock records for verification.
+    installRecords <- records
     for (name in names(records)) {
       record <- records[[name]]
       id <- if (isCranRecord(record)) record$Version else record$RemoteSha %||% record$Version
@@ -32,16 +34,15 @@ installCompleteCellar <- function(path, project, library, lockfile) {
       if (!length(found)) {
         cli::cli_abort("Missing archive for {.pkg {name}} {record$Version} in {.path {path}}.")
       }
-      records[[name]]$Path <- found[[1L]]
+      # RemoteUrl lets renv use the original file. Path can copy a Windows
+      # binary to a .tar.gz file, which renv then tries to unpack as a tarball.
+      installRecords[[name]]$Source <- "Local"
+      installRecords[[name]]$Path <- NULL
+      installRecords[[name]]$RemoteUrl <- found[[1L]]
     }
 
-    withr::local_options(list(
-      renv.config.repos.override = c(CRAN = paste0("file:///", sub("^/", "", path))),
-      renv.config.install.remotes = FALSE,
-      renv.config.pak.enabled = FALSE
-    ))
     renv::install(
-      packages = unname(records), library = library, project = project,
+      packages = unname(installRecords), library = library, project = project,
       rebuild = needed, prompt = FALSE, transactional = TRUE
     )
   }

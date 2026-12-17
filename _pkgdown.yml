@@ -2,3 +2,60 @@ url: https://mi-erasmusmc.github.io/studyGenerics/
 template:
   bootstrap: 5
 
+reference:
+- title: Create a study package
+  contents:
+  - insertStructure
+- title: Prepare concept sets and cohorts
+  contents:
+  - pullConceptsAtlas
+  - codelistByConcept
+  - adjustInGefCohort
+- title: Install a study offline
+  contents:
+  - packageCellar
+  - installCellar
+- title: Manage study execution
+  contents:
+  - assertCdmNames
+  - createResultsDir
+  - setLoggers
+  - zipStudyFiles
+- title: Collect and present results
+  contents:
+  - unZipStudyFiles
+  - arrangeCdmNames
+  - updateColumnValues
+  - asCohortCharacteristicsResult
+- title: Work with GitHub
+  contents:
+  - issueOpen
+  - pullRequest
+  - devCheckout
+- title: internal
+  contents:
+  - createCohortsFun
+  - defaultContentCodeToRun
+  - defaultContentInstructions
+  - defaultContentREADME
+  - insertDocs
+  - insertStudyFiles
+  - insertTests
+  - runDiagnosticsFun
+  - runStudyFun
+
+articles:
+- title: Study workflows
+  navbar: ~
+  contents:
+  - new_study_package
+  - atlas_to_cohorts
+  - air_gapped_study
+  - study_execution
+  - results_to_tables
+  - github_workflow
+- title: Troubleshooting
+  navbar: Troubleshooting
+  contents:
+  - macos_solves
+

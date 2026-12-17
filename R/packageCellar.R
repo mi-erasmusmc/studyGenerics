@@ -294,6 +294,16 @@ installCellar <- function(
   manifest <- checkCellarManifest(path)
   complete <- identical(manifest$type, "complete") ||
     (is.null(manifest) && file.exists(file.path(path, "cellar.lock")))
+  if (complete) {
+    # The default library can load renv, which checks repositories on startup
+    # during R CMD check. Go offline before evaluating that argument.
+    withr::local_options(list(
+      repos = character(),
+      renv.config.repos.override = character(),
+      renv.config.install.remotes = FALSE,
+      renv.config.pak.enabled = FALSE
+    ))
+  }
   if (!dir.exists(library)) {
     dir.create(library, recursive = TRUE)
   }
