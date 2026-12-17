@@ -13,6 +13,31 @@ test_that("binary downloads use the selected mirror with no session mirror", {
   expect_identical(readLines(file.path(mirror, archive)), "local mirror fixture")
 })
 
+test_that("Windows R 4.4 selects the 4.4 build of rlang (#35)", {
+  mirror <- withr::local_tempdir()
+  cellar <- withr::local_tempdir()
+  repo <- paste0("file:///", sub("^/", "", normalizePath(mirror, winslash = "/")))
+
+  # Same package versions and filenames, with the R release as a marker.
+  for (r in c("4.4", "4.6")) {
+    path <- file.path(mirror, "bin/windows/contrib", r)
+    dir.create(path, recursive = TRUE)
+    writeLines(c(
+      "Package: rlang", "Version: 1.2.0", "",
+      "Package: renv", "Version: 1.0.11"
+    ), file.path(path, "PACKAGES"))
+    writeLines(r, file.path(path, "rlang_1.2.0.zip"))
+    writeLines(r, file.path(path, "renv_1.0.11.zip"))
+  }
+
+  records <- list(rlang = list(
+    Package = "rlang", Version = "1.2.0", Source = "Repository", Repository = "CRAN"
+  ))
+  retrieveBinaries(records, cellar, "windows", "4.4", repo)
+
+  expect_identical(readLines(file.path(cellar, "rlang_1.2.0.zip")), "4.4")
+})
+
 test_that("a CRAN dependency cannot replace a GitHub record and renv is bundled", {
   cellar <- withr::local_tempdir()
   lock <- file.path(cellar, "renv.lock")
@@ -69,10 +94,10 @@ test_that("verification checks the target library, version and GitHub SHA", {
   expect_identical(cellarMismatches(list(cellarfixture = record), lib), "cellarfixture")
 })
 
-test_that("a complete cellar verifies local archives in the default project library", {
+test_that("a complete cellar verifies local archives without querying repositories (#206)", {
   skip_on_cran()
   project <- withr::local_tempdir()
-  cellar <- withr::local_tempdir()
+  cellar <- withr::local_tempdir(pattern = "offline cellar ")
   withr::local_envvar(c(RENV_PATHS_LIBRARY_ROOT = withr::local_tempdir(),
                         RENV_PATHS_ROOT = withr::local_tempdir()))
   renvVersion <- as.character(utils::packageVersion("renv"))
@@ -91,14 +116,29 @@ test_that("a complete cellar verifies local archives in the default project libr
   withr::with_dir(source, utils::tar(file.path(cellar, paste0("cellarfixture_", sha, ".tar.gz")),
                                     "repo-commit", compression = "gzip", tar = "internal"))
   lock <- list(Packages = list(
-    renv = list(Package = "renv", Version = renvVersion, Source = "Repository", Repository = "CRAN"),
+    renv = list(Package = "renv", Version = renvVersion, Source = "Repository",
+                Repository = "https://packagemanager.posit.co/cran/latest"),
     cellarfixture = list(Package = "cellarfixture", Version = "1.2.3", Source = "GitHub",
                          RemoteType = "github", RemoteRepo = "repo", RemoteUsername = "test",
                          RemoteSha = sha)
   ))
   file <- file.path(cellar, "cellar.lock")
   renv::lockfile_write(lock, file)
+
+  # Failed index requests can be non-fatal, so count the attempts directly.
+  queries <- character()
+  local_mocked_bindings(
+    renv_available_packages_query = function(type, repos, ...) {
+      queries <<- c(queries, repos)
+      list()
+    },
+    .package = "renv"
+  )
+  before <- options("repos", "renv.config.repos.override")
   installCellar(cellar, project)
+  expect_identical(options("repos", "renv.config.repos.override"), before)
+  expect_no_error(installCellar(cellar, project))
+  expect_length(queries, 0L)
   lib <- renv::paths$library(project = project)
   expect_identical(as.character(utils::packageVersion("renv", lib.loc = lib)), renvVersion)
   expect_identical(as.character(utils::packageVersion("cellarfixture", lib.loc = lib)), "1.2.3")
@@ -108,4 +148,59 @@ test_that("a complete cellar verifies local archives in the default project libr
   lock$Packages$cellarfixture$Version <- "1.2.4"
   renv::lockfile_write(lock, file)
   expect_error(installCellar(cellar, project), "verification failed for.*cellarfixture")
+})
+
+test_that("a restored Windows R 4.4 library loads SqlRender (#35)", {
+  skip_on_cran()
+  skip_if_not(currentTargetOS() == "windows" && currentTargetR() == "4.4")
+
+  project <- withr::local_tempdir()
+  cellar <- withr::local_tempdir()
+  lib <- file.path(project, "library")
+
+  # Versions from the obesity study v1.5.0 lockfile.
+  records <- list(
+    SqlRender = list(Package = "SqlRender", Version = "1.19.5", Source = "Repository", Repository = "CRAN"),
+    rlang = list(Package = "rlang", Version = "1.2.0", Source = "Repository", Repository = "CRAN")
+  )
+  renv::lockfile_write(list(
+    R = list(Version = "4.4.1", Repositories = c(CRAN = "https://cloud.r-project.org")),
+    Packages = records
+  ), file.path(project, "renv.lock"))
+
+  packageCellar(path = cellar, project = project, targetR = "4.4")
+  for (pkg in names(records)) {
+    archive <- paste0(pkg, "_", records[[pkg]]$Version, ".zip")
+    zip <- file.path(cellar, archive)
+    expect_true(file.exists(zip), info = archive)
+    desc <- unz(zip, paste0(pkg, "/DESCRIPTION"))
+    expect_match(read.dcf(desc, "Built")[1, 1], "^R 4[.]4[.]", info = archive)
+  }
+
+  withr::local_envvar(
+    http_proxy = "http://127.0.0.1:1", https_proxy = "http://127.0.0.1:1"
+  )
+  installCellar(path = cellar, project = project, library = lib)
+
+  # Start fresh so testthat's loaded rlang cannot mask a broken project DLL.
+  check <- quote({
+    args <- commandArgs(trailingOnly = TRUE)
+    lib <- args[[1L]]
+    package <- args[[2L]]
+    .libPaths(lib, include.site = FALSE)
+    stopifnot(!"rlang" %in% loadedNamespaces())
+    library(package, lib.loc = lib, character.only = TRUE)
+    dll <- getLoadedDLLs()[["rlang"]][["path"]]
+    expected <- file.path(lib, "rlang", "libs", "x64", "rlang.dll")
+    stopifnot(identical(
+      normalizePath(dll, mustWork = TRUE),
+      normalizePath(expected, mustWork = TRUE)
+    ))
+  })
+  status <- system2(
+    file.path(R.home("bin"), "Rscript.exe"),
+    args = c("--vanilla", "-", shQuote(lib), records$SqlRender$Package),
+    input = deparse(check)
+  )
+  expect_equal(status, 0L)
 })
