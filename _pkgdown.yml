@@ -9,6 +9,7 @@ reference:
 - title: Prepare concept sets and cohorts
   contents:
   - pullConceptsAtlas
+  - filterConcepts
   - codelistByConcept
   - adjustInGefCohort
 - title: Install a study offline
@@ -25,6 +26,7 @@ reference:
   contents:
   - unZipStudyFiles
   - arrangeCdmNames
+  - arrangeSummarisedResult
   - updateColumnValues
   - asCohortCharacteristicsResult
 - title: Work with GitHub
@@ -41,6 +43,7 @@ reference:
   - insertDocs
   - insertStudyFiles
   - insertTests
+  - mergeResultsFun
   - runDiagnosticsFun
   - runStudyFun
 

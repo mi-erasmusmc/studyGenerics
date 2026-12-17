@@ -24,6 +24,8 @@ Creates the standard structure required for a new OMOP study package.
 It creates folders, R scripts, tests and documentation and declares the
 standard DARWIN EU®/OHDSI dependencies in the study package DESCRIPTION.
 The study developer can then install the dependencies and create a lockfile.
+The generated \code{README.Rmd} explains where to store partner ZIP files and
+how to use \code{mergeStudy()} and \code{mergeDiagnostics()} in \code{R/mergeResults.R}.
 }
 \examples{
 \dontrun{
