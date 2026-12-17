@@ -9,6 +9,7 @@ reference:
 - title: Prepare concept sets and cohorts
   contents:
   - pullConceptsAtlas
+  - filterConcepts
   - codelistByConcept
   - adjustInGefCohort
 - title: Install a study offline
